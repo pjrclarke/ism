@@ -1,0 +1,1245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "version": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "crs": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "demonstration": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "review",
+        "approved",
+        "published"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "documentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "coordinates": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "const": "schematic"
+        },
+        "metresPerUnit": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "orientation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "metresPerUnit"
+      ],
+      "additionalProperties": false
+    },
+    "externalIds": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "floors": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "elevation": {
+            "type": "number"
+          },
+          "walkable": {
+            "type": "array",
+            "items": {
+              "minItems": 3,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "restricted": {
+            "type": "array",
+            "items": {
+              "minItems": 3,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "elevation",
+          "walkable",
+          "restricted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "nodes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "floor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "x": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "verification": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "source",
+              "verification"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "floor",
+          "x",
+          "z",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "lift",
+              "stair",
+              "escalator",
+              "ramp",
+              "bridge",
+              "underpass"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "both",
+              "forward",
+              "reverse"
+            ]
+          },
+          "public": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "ticketed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "stepFree": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "wheelchair": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "metres": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gradient": {
+            "type": "number"
+          },
+          "surface": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "verification": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "source",
+              "verification"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind",
+          "direction",
+          "public",
+          "ticketed",
+          "stepFree",
+          "wheelchair",
+          "metres",
+          "seconds",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "node": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "entrance",
+              "exit",
+              "platform",
+              "landmark",
+              "shop",
+              "lift",
+              "stair",
+              "escalator",
+              "ramp",
+              "accessible-toilet",
+              "toilet",
+              "changing-places",
+              "baby-changing",
+              "assistance",
+              "help",
+              "ticket-office",
+              "ticket-machine",
+              "barrier",
+              "waiting",
+              "seating",
+              "first-aid",
+              "water",
+              "cash",
+              "taxi",
+              "bus",
+              "underground"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "stepFree": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "wheelchair": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "verification": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "source",
+              "verification"
+            ],
+            "additionalProperties": false
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "boarding": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "hours": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "website": {
+            "type": "string",
+            "format": "uri"
+          },
+          "logo": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^\\/media\\/[a-zA-Z0-9_-]+\\.(svg|png|webp)$"
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "path",
+              "alt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "node",
+          "kind",
+          "name",
+          "description",
+          "stepFree",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lift",
+              "escalator"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "verification": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "source",
+              "verification"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "properties": {
+        "concourseCanopy": {
+          "type": "boolean"
+        },
+        "ticketOffice": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "footprint": {
+              "minItems": 3,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "place",
+            "footprint"
+          ],
+          "additionalProperties": false
+        },
+        "gatewayWalls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "left": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "right": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "place",
+              "left",
+              "right"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "forecourts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "floor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "outline": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "planters": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "benches": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "required": [
+              "floor",
+              "outline",
+              "planters",
+              "benches"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "floor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "concourse",
+                  "mezzanine",
+                  "exterior",
+                  "platform",
+                  "bridge"
+                ]
+              },
+              "outline": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "extent": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "required": [
+              "id",
+              "floor",
+              "kind",
+              "outline"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "retail": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "zone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "footprint": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "verification": {
+                    "type": "string",
+                    "enum": [
+                      "verified",
+                      "unverified"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "source",
+                  "verification"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "unit",
+              "place",
+              "zone",
+              "footprint",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "floor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "from": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "to": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "solid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "floor",
+              "from",
+              "to",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "zones",
+        "retail"
+      ],
+      "additionalProperties": false
+    },
+    "game": {
+      "type": "object",
+      "properties": {
+        "spawns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "floor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "from": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "to": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "platform": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "verification": {
+                    "type": "string",
+                    "enum": [
+                      "verified",
+                      "unverified"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "source",
+                  "verification"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "floor",
+              "from",
+              "to",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "frontages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "center": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "depth": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "bearing": {
+                "type": "number"
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "coffee",
+                  "restaurant",
+                  "grocery",
+                  "news",
+                  "fashion",
+                  "pharmacy",
+                  "general"
+                ]
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[\\da-f]{6}$"
+              }
+            },
+            "required": [
+              "place",
+              "center",
+              "width",
+              "depth",
+              "bearing",
+              "style"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "signage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "bearing": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "place",
+              "bearing"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "platformEdges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "floor": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "from": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "to": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "floor",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "previewLinks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "assistance": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "version",
+    "id",
+    "name",
+    "crs",
+    "demonstration",
+    "status",
+    "source",
+    "coordinates",
+    "floors",
+    "nodes",
+    "edges",
+    "places",
+    "assets",
+    "assistance"
+  ],
+  "additionalProperties": false,
+  "$id": "urn:stationway:station:1"
+}

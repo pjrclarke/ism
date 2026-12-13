@@ -1,0 +1,427 @@
+import * as T from 'three';
+import R from '@dimforge/rapier3d-compat';
+import type { Station } from '../model';
+import { current, type Live } from '../live';
+import { route, type Leg } from '../routing';
+import { buildLevel, radius, type Entity, type Link } from './level';
+import { advanceLift, requestLift } from './lifts';
+import { createInput, type Action } from './input';
+import type { Settings } from './settings';
+
+export function connectionRestriction(link:Pick<Link,'edge'>,station:Station,settings:Settings,feed:Live){
+  const edge=link.edge,prefs=settings.requirements;
+  const simulated=station.status==='draft'&&station.architecture?.concourseCanopy&&station.game?.previewLinks?.includes(edge.id);
+  const asset=current(feed).assets.find(item=>item.id===edge.asset);
+  if(asset?.state==='out-of-service'||asset?.state==='maintenance')return asset.message;
+  if(!simulated&&edge.asset&&(!asset||asset.state!=='operational'||Date.now()-Date.parse(asset.observedAt)>120_000))return 'Live availability is unconfirmed.';
+  if(edge.kind==='escalator'&&edge.direction==='both')return 'Escalator direction is unconfirmed.';
+  if(!simulated&&edge.ticketed!==false&&!(edge.ticketed===true&&prefs.ticket))return 'Ticket access is unconfirmed.';
+  if((prefs.wheelchair&&edge.wheelchair!==true)||((prefs.stepFree||prefs.wheelchair||prefs.luggage)&&edge.stepFree!==true)||
+    (prefs.avoidStairs&&edge.kind==='stair')||(prefs.avoidEscalators&&edge.kind==='escalator')||(prefs.avoidLifts&&edge.kind==='lift'))return 'This connection does not meet your accessibility settings.';
+  if(!simulated&&station.status!=='published')return 'This connection is awaiting review.';
+  return '';
+}
+
+const DT=1/60;
+export async function createGame(options:{
+  station:Station,canvas:HTMLElement,stick:HTMLElement,settings:Settings,
+  live:()=>Live,paused:()=>boolean,onAction:(action:Action)=>void,onDistance?:(metres:number)=>void,
+  onNear:(entity?:Entity)=>void,onFloor:(name:string)=>void,onMessage:(text:string)=>void
+}){
+  const {station,settings}=options;
+  await R.init();
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+  renderer.shadowMap.enabled=settings.quality==='high';
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.domElement.setAttribute('aria-hidden','true');
+  options.canvas.append(renderer.domElement);
+  const scene=new T.Scene();
+  scene.background=new T.Color(0xc3c6bb);
+  scene.fog=new T.FogExp2(0xc3c6bb,station.architecture?.concourseCanopy?.0036:.010);
+  const expanded=station.architecture?.concourseCanopy;
+  const camera=new T.PerspectiveCamera(expanded?60:51,1,.13,expanded?650:220);
+  scene.add(new T.HemisphereLight(0xebf2e9,0x918272,1.84));
+  const sun=new T.DirectionalLight(0xffead0,2.35);
+  sun.position.set(-16,29,13);sun.castShadow=true;
+  sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.camera.left=-29;sun.shadow.camera.right=29;sun.shadow.camera.top=29;sun.shadow.camera.bottom=-29;
+  sun.shadow.normalBias=.035;sun.shadow.bias=-.0004;sun.shadow.radius=2;
+  scene.add(sun,sun.target);
+  const world=new R.World({x:0,y:-9.81,z:0});
+  world.timestep=DT;
+  let level:ReturnType<typeof buildLevel>;
+  try{level=buildLevel(station,world,scene);}catch(error){
+    world.free();renderer.dispose();renderer.domElement.remove();
+    throw error;
+  }
+  const center=level.bounds.getCenter(new T.Vector3());
+  const stationSize=level.bounds.getSize(new T.Vector3());
+  sun.target.position.copy(center);sun.position.add(center);
+  const backdrop=new T.Mesh(new T.PlaneGeometry(540,540),new T.MeshStandardMaterial({color:0xa9aca2,roughness:.92}));
+  backdrop.rotation.x=-Math.PI/2;backdrop.position.y=level.bounds.min.y-.43;backdrop.receiveShadow=true;scene.add(backdrop);
+  const spawn=level.spawn;
+  const ball=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(spawn.x,spawn.y,spawn.z).setCcdEnabled(true).setCanSleep(false).setLinearDamping(.44).setAngularDamping(.63));
+  const marbleCollider=world.createCollider(R.ColliderDesc.ball(radius).setFriction(1.12).setRestitution(.08),ball);
+  const marble=new T.Group();
+  const shell=new T.Mesh(new T.SphereGeometry(radius,40,26),new T.MeshPhysicalMaterial({color:0xffbc49,roughness:.23,metalness:.16,clearcoat:.6}));
+  shell.castShadow=true;shell.receiveShadow=true;marble.add(shell);
+  const band=new T.Mesh(new T.TorusGeometry(radius*.981,.023,12,48),new T.MeshStandardMaterial({color:0xfff3bf,roughness:.44}));
+  band.rotation.x=.54;marble.add(band);
+  const seam=new T.Mesh(new T.TorusGeometry(radius*.96,.014,8,48),new T.MeshStandardMaterial({color:0xc16e39,roughness:.62}));
+  seam.rotation.set(1.18,.73,.3);marble.add(seam);scene.add(marble);
+  const contact=new T.Mesh(new T.CircleGeometry(.55,32),new T.MeshBasicMaterial({color:0x142a36,opacity:.17,transparent:true,depthWrite:false}));
+  contact.rotation.x=-Math.PI/2;scene.add(contact);
+  const halo=new T.Mesh(new T.RingGeometry(.72,.82,32),new T.MeshBasicMaterial({color:0xffdc83,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));
+  halo.rotation.x=-Math.PI/2;halo.visible=false;scene.add(halo);
+  const guide=new T.Group();scene.add(guide);
+  const guideMaterial=new T.MeshBasicMaterial({color:0xffdb73});
+  const previous=new T.Vector3().copy(spawn),present=new T.Vector3().copy(spawn),shown=new T.Vector3();
+  const previousRotation=new T.Quaternion(),rotation=new T.Quaternion();
+  const focus=new T.Vector3().copy(spawn),safe=new T.Vector3().copy(spawn);
+  const defaultZoom=expanded?10.5:5.6,defaultPitch=expanded?.23:.55;
+  let yaw=0,pitch=defaultPitch,zoom=defaultZoom,mode=0,frame=0,disposed=false,contextLost=false,last=performance.now(),accumulator=0,visualTime=0;
+  let lastRender=0;
+  let nearby:Entity|undefined,floorId='',floorLabel='',riding:Link|undefined,groundY=spawn.y-radius,grounded=false,checkpoint=0;
+  let distanceRolled=0;
+  let cabinEntity:string|undefined;
+  let highlight:{mesh:T.Mesh,original:T.Material,material:T.MeshStandardMaterial}|undefined;
+  let guidance:{start:string,end:string,assisted:boolean}|undefined;
+  let assistedLegs:Leg[]=[];
+  const floors=new Map(station.floors.map(floor=>[floor.id,floor]));
+  const nodes=new Map(station.nodes.map(node=>[node.id,node]));
+  const input=createInput(options.canvas,options.stick,options.onAction,
+    (horizontal,vertical)=>{yaw+=horizontal*.0042*settings.sensitivity;pitch=T.MathUtils.clamp(pitch+vertical*.004*settings.sensitivity,.11,1.32);},
+    delta=>zoom=T.MathUtils.clamp(zoom*Math.exp(delta*.0012),3.2,28),
+    ()=>settings.keys,()=>!options.paused());
+  renderer.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();contextLost=true;input.clear();
+    options.onMessage('Graphics paused. The non-visual mode is available in the pause menu.');
+  });
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;options.onMessage('Graphics restored.');});
+  const queryFlags=R.QueryFilterFlags.EXCLUDE_SENSORS;
+  const keyDirection=(value:{x:number,z:number})=>{
+    const angle=mode===3?Math.PI*.25:yaw;
+    return new T.Vector3(value.x*Math.cos(angle)+value.z*Math.sin(angle),0,-value.x*Math.sin(angle)+value.z*Math.cos(angle));
+  };
+  function resize(){
+    const width=options.canvas.clientWidth||1,height=options.canvas.clientHeight||1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==='low'?.8:1.75));
+    renderer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();
+  }
+  const observer=new ResizeObserver(resize);observer.observe(options.canvas);resize();
+  function findFloor(y:number){
+    return [...station.floors].sort((a,b)=>Math.abs(a.elevation-y)-Math.abs(b.elevation-y))[0];
+  }
+  function scan(){
+    let next:Entity|undefined,nearest=Infinity;
+    for(const entity of level.entities)for(const sensor of entity.sensors){
+      if(!world.intersectionPair(marbleCollider,sensor))continue;
+      const center=sensor.translation();
+      const distance=(present.x-center.x)**2+(present.y-center.y)**2+(present.z-center.z)**2-(entity.link?.lift?1.24:0);
+      if(distance<nearest){nearest=distance;next=entity;}
+    }
+    if(nearby!==next){
+      clearHighlight();
+      nearby=next;
+      halo.visible=Boolean(next);
+      if(next)halo.position.copy(next.point).add(new T.Vector3(0,.08,0));
+      if(next?.mesh&&next.mesh.material instanceof T.MeshStandardMaterial){
+        const original=next.mesh.material,material=original.clone();
+        material.emissive.setHex(0xf6be71);material.emissiveIntensity=.25;
+        next.mesh.material=material;
+        highlight={mesh:next.mesh,original,material};
+      }
+      options.onNear(next);
+    }
+    const docked=next?.link?.lift;
+    const cabin=next&&docked&&docked.dock===next.landing&&docked.aperture>.94&&inLift(next)?next.id:undefined;
+    if(cabin!==cabinEntity){
+      cabinEntity=cabin;
+      if(next)options.onNear(next);
+    }
+    const elevation=grounded?groundY:present.y-radius;
+    const floor=findFloor(elevation);
+    const atFloor=Math.abs(floor.elevation-elevation)<.16;
+    if(atFloor)floorId=floor.id;
+    const label=atFloor?floor.name:'Between levels';
+    if(label!==floorLabel){floorLabel=label;options.onFloor(label);}
+  }
+  function clearHighlight(){
+    if(!highlight)return;
+    highlight.mesh.material=highlight.original;highlight.material.dispose();highlight=undefined;
+  }
+  function inLift(entity:Entity){
+    if(!entity.link?.lift||entity.landing===undefined)return false;
+    const point=entity.link.points[entity.landing];
+    return Math.max(Math.abs(present.x-point.x),Math.abs(present.z-point.z))<=.53&&Math.abs(present.y-point.y-radius)<.6;
+  }
+  function reset(toStart=false,node?:string){
+    const point=(node?level.spawnPoints.get(node):undefined)??(toStart?spawn:safe);
+    if(node&&(node.endsWith('-start')||expanded&&node.endsWith('-approach'))){
+      const edge=station.edges.find(item=>item.kind==='walk'&&(item.from===node||item.to===node));
+      if(edge){
+        const other=level.at(edge.from===node?edge.to:edge.from);
+        if(Math.hypot(point.x-other.x,point.z-other.z)>.09)yaw=Math.atan2(point.x-other.x,point.z-other.z);
+      }
+    }
+    if(riding){if(riding.lift)riding.lift.carrying=false;riding=undefined;}
+    ball.setTranslation(point,true);ball.setLinvel({x:0,y:0,z:0},true);ball.setAngvel({x:0,y:0,z:0},true);
+    previous.copy(point);present.copy(point);focus.copy(point);
+    if(toStart||node){distanceRolled=0;options.onDistance?.(0);}
+    safe.copy(point);assistedLegs=[];
+    if(guidance)guidance.assisted=false;
+    input.clear();options.onMessage(node?'Started at '+(nodes.get(node)?.label??'the selected location')+'.':toStart?'Returned to the starting point.':'Returned to the last safe position.');
+  }
+  function updateLinks(delta:number){
+    const feed=options.live();
+    for(const link of level.links){
+      const previousMessage=link.disabled;
+      link.disabled=connectionRestriction(link,station,settings,feed);
+      if(previousMessage!==link.disabled&&nearby?.link===link)options.onNear(nearby);
+      const [a,b]=link.points;
+      const deltaXZ=new T.Vector3(b.x-a.x,0,b.z-a.z);
+      const rideAxis=deltaXZ.clone().normalize();
+      const offset=present.clone().sub(a);
+      const progress=deltaXZ.lengthSq()?offset.dot(deltaXZ)/deltaXZ.lengthSq():0;
+      const across=Math.abs(offset.x*rideAxis.z-offset.z*rideAxis.x);
+      const elevationDelta=Math.abs(present.y-radius-T.MathUtils.lerp(a.y,b.y,T.MathUtils.clamp(progress,0,1)));
+      const onSlope=progress>=0&&progress<=1&&elevationDelta<.52&&across<.87;
+      if(link.lift){
+        const lift=link.lift;
+        const deck=link.deck!,body=link.body!;
+        deck.material=link.disabled?liftClosed:liftOpen;
+        const dockPoint=link.points[lift.dock];
+        const z=Math.abs(present.z-dockPoint.z),x=Math.abs(present.x-dockPoint.x);
+        const atDock=Math.abs(present.y-dockPoint.y-radius)<.72;
+        const threshold=atDock&&x<1.04&&z>.55&&z<1.22;
+        const oldPhase=lift.phase;
+        const signal=advanceLift(lift,delta,Boolean(link.disabled),threshold);
+        const inside=atDock&&x<.85&&z<1.12;
+        const moving=lift.phase==='travelling';
+        for(const [gateIndex,gate] of link.gates.entries()){
+          const atLanding=Math.floor(gateIndex/2)===lift.dock&&!moving;
+          const aperture=atLanding?lift.aperture:0;
+          gate.setEnabled(!atLanding||aperture<.81||Boolean(link.disabled)&&!inside);
+          const doors=link.doors?.[gateIndex]??[];
+          for(const [index,door] of doors.entries())door.position.x=link.points[Math.floor(gateIndex/2)].x+(index===0?-1:1)*(.35+aperture*.69);
+        }
+        link.cabinStops?.forEach(stop=>stop.setEnabled(moving||lift.aperture<.77));
+        const phase=lift.progress*lift.progress*(3-2*lift.progress);
+        const position=link.points[lift.dock].clone();
+        if(lift.target!==undefined&&moving)position.lerp(link.points[lift.target],phase);
+        position.y-=.08;
+        body.setNextKinematicTranslation(position);
+        deck.parent!.position.copy(position);
+        if(signal==='opened'){
+          if(riding===link){riding=undefined;lift.carrying=false;safe.copy(link.points[lift.dock]).add(new T.Vector3(0,radius+.12,0));}
+          options.onMessage('Lift arrived at '+floors.get(link.floors[lift.dock])!.name+'.');
+        }else if(link.disabled&&!moving&&riding===link){
+          riding=undefined;
+        }
+        if(oldPhase!==lift.phase&&nearby?.link===link)options.onNear(nearby);
+        continue;
+      }
+      const sign=link.edge.direction==='reverse'?-1:1;
+      if(link.edge.kind==='escalator'){
+        if(link.disabled||across>.94||elevationDelta>.69||progress<-.10||progress>1.10)link.conveying=false;
+        else if(onSlope&&(sign===1?progress<.28:progress>.72))link.conveying=true;
+      }
+      for(const [index,gate] of link.gates.entries()){
+        const reverse=link.edge.direction==='forward'&&index===1||link.edge.direction==='reverse'&&index===0;
+        const velocity=ball.linvel();
+        const along=velocity.x*rideAxis.x+velocity.z*rideAxis.z;
+        const arriving=link.edge.kind==='escalator'?link.conveying:onSlope&&(index===1?along>.05:along<-.05);
+        gate.setEnabled(Boolean(link.disabled)||reverse&&!arriving);
+      }
+      if(link.edge.kind==='escalator'&&!link.disabled){
+        const phase=(visualTime*2.7)%1;
+        if(link.steps&&!settings.motion)link.steps.userData.animate(link.edge.direction==='reverse'?1-phase:phase);
+        if(link.conveying&&grounded){
+          const velocity=ball.linvel();
+          const along=(velocity.x*rideAxis.x+velocity.z*rideAxis.z)*sign;
+          const impulse=rideAxis.multiplyScalar(sign*Math.max(0,2.65-along)*ball.mass()*delta*15);
+          ball.applyImpulse(impulse,true);
+        }
+      }
+    }
+  }
+  const liftClosed=new T.MeshStandardMaterial({color:0xa67768,roughness:.73});
+  const liftOpen=new T.MeshStandardMaterial({color:0xbcae92,roughness:.55,metalness:.17});
+  function step(direction:T.Vector3,precision:boolean,brake:boolean){
+    previous.copy(present);previousRotation.copy(rotation);
+    if(!riding||riding.lift?.phase==='travelling'){
+      const velocity=ball.linvel();
+      const horizontal=new T.Vector3(velocity.x,0,velocity.z);
+      const speed=riding?.65:precision?1.55:settings.requirements.luggage?2.6:4.3;
+      const target=direction.clone().multiplyScalar(brake?0:settings.speed*speed);
+      const stoppingInCabin=Boolean(nearby?.link?.lift&&inLift(nearby));
+      const gain=brake?16:direction.lengthSq()>0?6.5:stoppingInCabin?14:3.15;
+      const impulse=target.sub(horizontal).multiplyScalar(gain*DT*ball.mass());
+      if(!grounded)impulse.multiplyScalar(.16);
+      ball.applyImpulse(impulse,true);
+    }
+    updateLinks(DT);
+    world.step();
+    present.copy(ball.translation());rotation.copy(ball.rotation());
+    const travel=Math.hypot(present.x-previous.x,present.z-previous.z);
+    if(options.onDistance&&travel>.002&&travel<.5){
+      const last=Math.floor(distanceRolled);
+      distanceRolled+=travel;
+      if(Math.floor(distanceRolled)>last)options.onDistance(Math.floor(distanceRolled));
+    }
+    const hit=world.castRay(new R.Ray(present,{x:0,y:-1,z:0}),radius+.32,true,queryFlags,undefined,marbleCollider,ball);
+    grounded=Boolean(hit&&hit.timeOfImpact<radius+.12);
+    groundY=hit?present.y-hit.timeOfImpact:present.y-radius;
+    if(present.y<level.bounds.min.y-5)reset();
+    if(++checkpoint%12===0&&grounded&&!riding&&Math.abs(ball.linvel().y)<.17){
+      const floor=findFloor(groundY);
+      if(Math.abs(groundY-floor.elevation)<.07) safe.copy(present);
+    }
+    scan();
+  }
+  function follow(alpha:number){
+    shown.copy(previous).lerp(present,settings.motion?1:alpha);
+    marble.position.copy(shown);marble.quaternion.copy(previousRotation).slerp(rotation,settings.motion?1:alpha);
+    contact.visible=grounded;contact.position.set(shown.x,groundY+.016,shown.z);
+    focus.lerp(shown,settings.motion?1:.18);
+    level.canopy.visible=mode<2;
+    const target=mode===2?center.clone():focus.clone().add(new T.Vector3(0,riding?.27:mode===1?.42:expanded?1.25:.44,0));
+    const fit=Math.max(stationSize.z,stationSize.x/camera.aspect)*.57/Math.tan(T.MathUtils.degToRad(camera.fov/2));
+    const distance=mode===2?Math.max(8,fit*zoom/defaultZoom):riding?Math.min(zoom,3.7):mode===1?zoom*.61:mode===3?Math.max(zoom,13):zoom;
+    const theta=mode===2?0:mode===3?Math.PI*.25:yaw;
+    const angle=mode===2?1.52:mode===3?.73:pitch;
+    function cameraOffset(heading:number,elevation:number){
+      const direction=new T.Vector3(Math.sin(heading)*Math.cos(elevation),Math.sin(elevation),Math.cos(heading)*Math.cos(elevation));
+      const obstruction=mode<2?world.castRay(new R.Ray(target,direction),distance,true,queryFlags,undefined,marbleCollider,ball):null;
+      return direction.multiplyScalar(obstruction?Math.max(.54,obstruction.timeOfImpact-.18):distance);
+    }
+    let offset=cameraOffset(theta,angle);
+    if(offset.length()<distance*.56&&mode<2&&!riding){
+      const alternatives=[[theta,Math.max(angle,.83)],[theta,1.15],[theta-.65,.83],[theta+.65,.83]];
+      let longest=offset.length();
+      for(const [heading,elevation] of alternatives){
+        const candidate=cameraOffset(heading,elevation);
+        const score=candidate.length()-Math.abs(heading-theta)*.35;
+        if(score>longest){offset=candidate;longest=score;}
+        if(longest>=distance*.94)break;
+      }
+    }
+    camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateMatrixWorld();
+  }
+  function tick(now:number){
+    if(disposed)return;
+    if(contextLost){last=now;frame=requestAnimationFrame(tick);return;}
+    const delta=Math.min(.20,(now-last)/1000);last=now;
+    const movement=input.read();
+    if(!options.paused()){
+      accumulator+=delta;visualTime+=delta;
+      const direction=keyDirection(movement);
+      if(direction.lengthSq()>0&&assistedLegs.length){assistedLegs=[];if(guidance)guidance.assisted=false;}
+      else if(assistedLegs.length){
+        const leg=assistedLegs[0];
+        const from=level.at(leg.from),to=level.at(leg.to);
+        const cross=from.y!==to.y;
+        const target=(cross?from:to).sub(present);
+        target.y=0;
+        if(target.lengthSq()<.23){
+          if(cross){assistedLegs=[];if(guidance)guidance.assisted=false;options.onMessage('Assist stopped at the level change. Continue using the movement or lift controls.');}
+          else{
+            assistedLegs.shift();
+            if(!assistedLegs.length){if(guidance)guidance.assisted=false;options.onMessage('You reached the destination.');}
+          }
+        }else direction.copy(target.normalize().multiplyScalar(.62));
+      }
+      while(accumulator>=DT){step(direction,movement.precision,movement.brake);accumulator-=DT;}
+    }else accumulator=0;
+    if(!options.paused()||now-lastRender>240){
+      follow(options.paused()?1:accumulator/DT);
+      renderer.render(scene,camera);
+      lastRender=now;
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function clearGuide(){
+    for(const child of guide.children)if(child instanceof T.Mesh)child.geometry.dispose();
+    guide.clear();
+  }
+  function drawGuide(){
+    clearGuide();
+    assistedLegs=[];
+    if(!guidance)return;
+    const connectorIds=new Set(level.links.map(link=>link.edge.id));
+    const graph={...station,edges:station.edges.filter(edge=>nodes.get(edge.from)!.floor===nodes.get(edge.to)!.floor||connectorIds.has(edge.id))};
+    const result=route(graph,guidance.start,guidance.end,settings.requirements,options.live());
+    if(!result){options.onMessage('No verified route meets your settings.');return;}
+    if(guidance.assisted)assistedLegs=[...result.legs];
+    for(const leg of result.legs){
+      const a=level.at(leg.from),b=level.at(leg.to);
+      if(a.y!==b.y)continue;
+      const delta=b.clone().sub(a);
+      const count=Math.floor(delta.length()/1.1);
+      for(let i=0;i<count;i++){
+        const symbol=new T.Mesh(new T.ConeGeometry(.25,.44,3),guideMaterial);
+        symbol.rotation.x=Math.PI/2;
+        symbol.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.atan2(delta.x,delta.z));
+        symbol.position.copy(a).lerp(b,(i+.55)/count);symbol.position.y+=.075;
+        guide.add(symbol);
+      }
+    }
+    options.onMessage(result.seconds===null?'Follow the illuminated directions.':'Follow the illuminated directions. Estimated time '+Math.ceil(result.seconds/60)+' min.');
+  }
+  const startingFloor=findFloor(spawn.y-radius);
+  floorId=startingFloor.id;
+  floorLabel=startingFloor.name;
+  options.onFloor(startingFloor.name);
+  follow(1);
+  const engine={
+    nearby:()=>nearby,
+    reset,
+    clearInput:input.clear,
+    camera(){mode=(mode+1)%4;options.onMessage(['Third-person camera','Close-follow camera','Overhead camera','Isometric camera'][mode]);},
+    resetCamera(){yaw=0;pitch=defaultPitch;zoom=defaultZoom;mode=0;},
+    zoom(delta:number){zoom=T.MathUtils.clamp(zoom+delta,3.2,28);},
+    look(amount:number){yaw+=amount;},
+    refresh(){
+      renderer.shadowMap.enabled=settings.quality==='high';resize();
+      updateLinks(0);drawGuide();
+      const feed=current(options.live());
+      for(const entity of level.entities)entity.board?.(feed);
+    },
+    guide(end?:string,start?:string,assisted=false){
+      const origin=start??[...nodes.values()].filter(node=>node.floor===floorId).sort((a,b)=>level.at(a.id).distanceToSquared(present)-level.at(b.id).distanceToSquared(present))[0]?.id;
+      guidance=end&&origin?{start:origin,end,assisted}:undefined;drawGuide();
+    },
+    pan(entity:Entity){return T.MathUtils.clamp(entity.point.clone().project(camera).x,-1,1);},
+    lift(entity:Entity){
+      const link=entity.link,index=entity.landing;
+      if(!link?.lift||index===undefined)return;
+      const lift=link.lift;
+      const denied=connectionRestriction(link,station,settings,options.live());
+      if(denied){options.onMessage(denied);return;}
+      if(lift.target!==undefined||lift.phase==='opening'||lift.phase==='arrived'){options.onMessage('Lift is moving or opening its doors.');return;}
+      if(lift.dock!==index){requestLift(lift,index,false);options.onMessage('Calling the lift.');return;}
+      const other=index===0?1:0;
+      if((index===0&&link.edge.direction==='reverse')||(index===1&&link.edge.direction==='forward')){options.onMessage('This direction is unavailable.');return;}
+      if(!inLift(entity)){options.onMessage('Roll onto the centre of the lift before travelling.');return;}
+      ball.setLinvel({x:0,y:0,z:0},true);
+      input.clear();
+      if(requestLift(lift,other,true)){
+        riding=link;
+        options.onMessage('Floor selected. Lift doors closing for '+floors.get(link.floors[other])!.name+'.');
+      }
+    },
+    inLift,
+    dispose(){
+      disposed=true;cancelAnimationFrame(frame);observer.disconnect();input.dispose();
+      clearHighlight();clearGuide();guideMaterial.dispose();level.dispose();world.free();
+      scene.traverse(object=>{if(object instanceof T.Mesh){object.geometry.dispose();if(object.material instanceof T.Material)object.material.dispose();}});
+      liftClosed.dispose();liftOpen.dispose();renderer.dispose();renderer.domElement.remove();
+    }
+  };
+  try{await renderer.compileAsync(scene,camera);}catch(error){engine.dispose();throw error;}
+  frame=requestAnimationFrame(tick);
+  return engine;
+}
+export type Game=Awaited<ReturnType<typeof createGame>>;

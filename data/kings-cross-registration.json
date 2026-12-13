@@ -1,0 +1,354 @@
+{
+  "page": 1,
+  "viewportScale": 0.52,
+  "worldUnitsPerPixel": 0.22058823529411764,
+  "worldOrigin": [
+    490,
+    450
+  ],
+  "registration": {
+    "anchors": [
+      {
+        "inset": [
+          235,
+          507
+        ],
+        "ground": [
+          605,
+          487
+        ]
+      },
+      {
+        "inset": [
+          235,
+          721
+        ],
+        "ground": [
+          605,
+          755
+        ]
+      }
+    ],
+    "status": "schematic alignment from inset callouts, not a surveyed transform",
+    "floors": {
+      "m": {
+        "xOffset": 370,
+        "yScale": 1.252,
+        "yOrigin": 507,
+        "groundY": 487
+      }
+    }
+  },
+  "regions": {
+    "ground": [
+      460,
+      205,
+      1060,
+      1190
+    ],
+    "mezzanine": [
+      120,
+      205,
+      430,
+      821
+    ],
+    "directory": [
+      420,
+      1215,
+      896,
+      1550
+    ],
+    "legend": [
+      118,
+      1215,
+      420,
+      1550
+    ],
+    "header": [
+      0,
+      0,
+      1180,
+      205
+    ],
+    "footer": [
+      0,
+      1550,
+      1180,
+      1622
+    ],
+    "qr": [
+      908,
+      1390,
+      1040,
+      1540
+    ]
+  },
+  "units": [
+    {
+      "unit": "01",
+      "place": "harry",
+      "operator": 417,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "02",
+      "place": "buns",
+      "operator": 477,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "03",
+      "place": "waitrose",
+      "operator": 415,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "04",
+      "place": "leon",
+      "operator": 406,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "05",
+      "place": "caffe-nero",
+      "operator": 453,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "06",
+      "place": "pasty",
+      "operator": 502,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "07",
+      "place": "upper-crust",
+      "operator": 498,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "08",
+      "place": "whsmith",
+      "operator": 485,
+      "subtract": [
+        "09",
+        "10"
+      ],
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "09",
+      "place": "hotel-chocolat",
+      "operator": 493,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "10",
+      "place": "kiehls",
+      "operator": 481,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "12",
+      "place": "boots",
+      "operator": 489,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "13",
+      "place": "pret",
+      "operator": 409,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "14",
+      "place": "postmark",
+      "operator": 472,
+      "subtract": [
+        "19"
+      ],
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "15",
+      "place": "oliver-bonas",
+      "operator": 458,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "17",
+      "place": "pandora",
+      "operator": 462,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "18",
+      "place": "starbucks",
+      "operator": 467,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "19",
+      "place": "marks-spencer",
+      "operator": 4898,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "20",
+      "place": "pret-square",
+      "operator": 449,
+      "floor": "g",
+      "region": "ground",
+      "zone": "station-square"
+    },
+    {
+      "unit": "21",
+      "place": "isle-of-flowers",
+      "operator": 3771,
+      "floor": "g",
+      "region": "ground",
+      "zone": "western-concourse"
+    },
+    {
+      "unit": "22",
+      "place": "coffee",
+      "operator": 4002,
+      "floor": "g",
+      "region": "ground",
+      "zone": "station-square"
+    },
+    {
+      "unit": "M1",
+      "place": "costa",
+      "operator": 429,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    },
+    {
+      "unit": "M2",
+      "place": "giraffe",
+      "operator": 425,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    },
+    {
+      "unit": "M3",
+      "place": "prezzo",
+      "operator": 437,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    },
+    {
+      "unit": "M4",
+      "place": "greggs",
+      "operator": 441,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    },
+    {
+      "unit": "M5",
+      "place": "wasabi",
+      "operator": 445,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    },
+    {
+      "unit": "M6",
+      "place": "parcel",
+      "operator": 421,
+      "floor": "m",
+      "region": "mezzanine",
+      "zone": "mezzanine-arc"
+    }
+  ],
+  "zones": [
+    {
+      "id": "western-concourse",
+      "floor": "g",
+      "kind": "concourse",
+      "operator": 71,
+      "extent": [
+        472,
+        205,
+        765,
+        916
+      ]
+    },
+    {
+      "id": "mezzanine-arc",
+      "floor": "m",
+      "kind": "mezzanine",
+      "operator": 66,
+      "extent": [
+        120,
+        205,
+        430,
+        821
+      ]
+    },
+    {
+      "id": "station-square",
+      "floor": "g",
+      "kind": "exterior",
+      "operator": 61,
+      "extent": [
+        590,
+        875,
+        1035,
+        1176
+      ]
+    }
+  ],
+  "sourceHash": "c1cb053e71f41225660354ac452b94042f555b3c9a60fa60a02408c865cbd5be",
+  "files": {
+    "pdf": "data/pdfs/Kings-Cross-Station-Map.pdf",
+    "station": "data/kings-cross-preview.json",
+    "reportDirectory": "docs/reconstruction",
+    "overlay": "docs/reconstruction/kgx-footprints.png",
+    "evidence": "docs/reconstruction/kgx-footprint-evidence.json"
+  },
+  "ticketOffice": {
+    "operator": 137,
+    "place": "ticket",
+    "floor": "g"
+  }
+}

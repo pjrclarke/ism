@@ -1,0 +1,158 @@
+{
+  "station": {
+    "name": "London King’s Cross",
+    "crs": "KGX",
+    "aliases": [
+      "London King's Cross",
+      "London Kings Cross",
+      "King's Cross Station"
+    ]
+  },
+  "retrieved": "2026-12-12",
+  "sources": [
+    {
+      "url": "https://studio.prod.goodmaps.io/web/UK/72eea9f0-c82b-4e03-83b3-45e2de9c2b2c?theme=light",
+      "status": "partially reviewed",
+      "confidence": "high",
+      "findings": [
+        "The public viewer identifies LG as Underground, L0 as Concourse and L1 as Mezzanine. Its directory groups Floor Connections and Elevators.",
+        "L0 and L1 appear in the game HUD. LG is outside the playable footprint.",
+        "The map canvas entered a Google Maps raster fallback and displayed Trouble Loading Map, including with software WebGL. The viewer did not establish shopfront lines or connector landings in this review."
+      ]
+    },
+    {
+      "url": "https://divisare.com/projects/193898-john-mcaslan-partners-hufton-crow-western-concourse-at-king-s-cross",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": ["Hufton + Crow's photographs show the light steel lattice, central funnel, glazed frontage, curved glass mezzanine edge and clear central circulation. These are appearance references."]
+    },
+    {
+      "url": "https://www.networkrailmediacentre.co.uk/resources/ap-9887",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": ["The Station Square photo shows a large masonry arch and glazed doors at the south elevation. Used as the Euston Road portal reference."]
+    },
+    {
+      "url": "https://www.geograph.org.uk/photo/6254419",
+      "status": "reviewed",
+      "confidence": "medium",
+      "findings": ["The upper-level photograph shows the balcony and its access toward the footbridge. It does not establish the location of each individual descent."]
+    },
+    {
+      "url": "https://www.networkrail.co.uk/rail-travel/our-stations/london-kings-cross/",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Lists concourse and footbridge lift inventory and describes wide platform gates. Identifies assistance points. Names and general connections do not establish shaft coordinates or live status."
+      ]
+    },
+    {
+      "url": "https://www.networkrail.co.uk/rail-travel/our-stations/london-kings-cross/london-kings-cross-station-map/",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Official accessible interactive map provides floor views and category search. Its documentation is not a licensed geometry or live-data export."
+      ]
+    },
+    {
+      "url": "https://www.nationalrail.co.uk/stations/london-kings-cross/",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Confirms CRS KGX and level access from the main entrance to all platforms. The page also carried a temporary footbridge step-free service advisory when reviewed. Stored as research evidence only."
+      ]
+    },
+    {
+      "url": "https://www.archdaily.com/219082/kings-cross-station-john-mcaslan-partners",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Architect project text and gallery identify the semicircular Western Concourse, brick and stone Western Range and mezzanine gateline leading to the cross-platform footbridge. Architectural reference only."
+      ]
+    },
+    {
+      "url": "https://mcaslan.agencyprojects.com/Kings-Cross-Station",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Architect's project page confirms the concourse's semicircular form and its relationship to the historic train sheds."
+      ]
+    },
+    {
+      "url": "https://www.lyndongoode.com/kings-cross-station-retail.html",
+      "status": "search-excerpt-only",
+      "confidence": "medium",
+      "findings": [
+        "Direct access showed a verification page. Indexed project description identifies the mezzanine conversion to retail. No drawings or image assets retrieved from this source."
+      ]
+    },
+    {
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2023/06/NR-GN-CIV-200-06-Retail-Design-Manual-for-Stations.pdf",
+      "status": "indexed-sections-reviewed",
+      "confidence": "high",
+      "findings": [
+        "Indexed official shopfront and glazing sections describe a coherent threshold, fascia, framing and glazing language. Full document access failed in the browser tool."
+      ]
+    },
+    {
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2022/08/London-Kings-Cross-Station-Guide-Accessible.pdf",
+      "status": "reviewed",
+      "confidence": "high",
+      "findings": [
+        "Official accessible station guide provides additional route context. Individual landing orientation and provider asset IDs still require authoritative confirmation."
+      ]
+    }
+  ],
+  "liftInventory": [
+    {
+      "lift": "1",
+      "location": "Western Concourse behind Pret a Manger",
+      "modelledJourney": false
+    },
+    {
+      "lift": "2",
+      "location": "Western Concourse behind Starbucks",
+      "modelledJourney": false
+    },
+    {
+      "lift": "3",
+      "location": "Footbridge to platforms 0 and 1",
+      "modelledJourney": false
+    },
+    {
+      "lift": "4",
+      "location": "Footbridge to platforms 2 and 3",
+      "modelledJourney": false
+    },
+    {
+      "lift": "5",
+      "location": "Footbridge to platforms 4 and 5",
+      "modelledJourney": false
+    },
+    {
+      "lift": "6",
+      "location": "Footbridge to platforms 6 and 7",
+      "modelledJourney": false
+    },
+    {
+      "lift": "7",
+      "location": "Footbridge to platform 8",
+      "modelledJourney": false
+    },
+    {
+      "lift": "M",
+      "location": "Concourse to First Class Lounge",
+      "modelledJourney": false
+    },
+    {
+      "lift": "T",
+      "location": "Fuller’s pub",
+      "modelledJourney": false
+    }
+  ],
+  "limitations": [
+    "The May 2025 map is the occupancy baseline. Current tenancy is not verified unit by unit.",
+    "Station-level step-free categorisation does not verify individual game routes.",
+    "No source photograph is shipped as a texture."
+  ]
+}

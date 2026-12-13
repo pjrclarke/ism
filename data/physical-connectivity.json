@@ -1,0 +1,494 @@
+[
+  {
+    "station": "London King’s Cross",
+    "entrances": 3,
+    "locations": 57,
+    "probes": 3286,
+    "platformRoutes": [
+      {
+        "platform": "8",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "king-platform-8-access",
+          "king-platform-8"
+        ]
+      },
+      {
+        "platform": "7",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "king-platform-7-access",
+          "king-platform-7"
+        ]
+      },
+      {
+        "platform": "6",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "king-platform-6-access",
+          "king-platform-6"
+        ]
+      },
+      {
+        "platform": "5",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "king-platform-5-access",
+          "king-platform-5"
+        ]
+      },
+      {
+        "platform": "4",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "king-platform-4-access",
+          "king-platform-4"
+        ]
+      },
+      {
+        "platform": "3",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "king-platform-3-access",
+          "king-platform-3"
+        ]
+      },
+      {
+        "platform": "2",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "platform-east",
+          "king-platform-2-access",
+          "king-platform-2"
+        ]
+      },
+      {
+        "platform": "1",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "platform-east",
+          "king-platform-1-access",
+          "king-platform-1"
+        ]
+      },
+      {
+        "platform": "0",
+        "nodes": [
+          "euston",
+          "ticket-south",
+          "ticket-approach",
+          "platform-gates",
+          "platform-gate-inner",
+          "platform-head",
+          "platform-centre",
+          "platform-east",
+          "king-platform-0-access",
+          "king-platform-0"
+        ]
+      },
+      {
+        "platform": "10",
+        "nodes": [
+          "boulevard",
+          "boulevard-aisle",
+          "north-entry",
+          "north-barriers",
+          "platform-10-lobby",
+          "platform-10-mouth",
+          "king-platform-10"
+        ]
+      },
+      {
+        "platform": "9",
+        "nodes": [
+          "boulevard",
+          "boulevard-aisle",
+          "north-entry",
+          "north-barriers",
+          "north-gates",
+          "north-gate-inner",
+          "platform-9-mouth",
+          "king-platform-9"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "type": "obstruction",
+        "id": "kgx-e12",
+        "message": "Marble clearance obstructed near 29.28, 22.50."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e13",
+        "message": "Marble clearance obstructed near 25.44, 12.34."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e16",
+        "message": "Marble clearance obstructed near 7.50, 34.76."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e17",
+        "message": "Marble clearance obstructed near 4.50, 39.29."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e24",
+        "message": "Marble clearance obstructed near 27.46, 77.74."
+      },
+      {
+        "type": "surface",
+        "id": "kgx-e32",
+        "message": "Missing or uneven floor near 24.93, 7.82."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e33",
+        "message": "Marble clearance obstructed near 31.23, -1.31."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e34",
+        "message": "Marble clearance obstructed near 35.74, -5.24."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e35",
+        "message": "Marble clearance obstructed near 46.10, -32.16."
+      },
+      {
+        "type": "obstruction",
+        "id": "kgx-e36",
+        "message": "Marble clearance obstructed near 41.97, -24.75."
+      },
+      {
+        "type": "connector",
+        "id": "kgx-e37",
+        "message": "Connection geometry is visible for review. Public use or operating direction is unconfirmed."
+      },
+      {
+        "type": "connector",
+        "id": "trace-south-escalator-base-south-escalator-top",
+        "message": "Connection geometry is visible for review. Public use or operating direction is unconfirmed."
+      },
+      {
+        "type": "obstruction",
+        "id": "trace-mezz-approach-south-escalator-base",
+        "message": "Marble clearance obstructed near 30.09, 69.35."
+      },
+      {
+        "type": "obstruction",
+        "id": "trace-mezz-south-south-escalator-top",
+        "message": "Marble clearance obstructed near 26.18, 73.74."
+      },
+      {
+        "type": "connector",
+        "id": "preview-concourse-stair",
+        "message": "Connection geometry is visible for review. Public use or operating direction is unconfirmed."
+      },
+      {
+        "type": "connector",
+        "id": "preview-concourse-lift",
+        "message": "Connection geometry is visible for review. Public use or operating direction is unconfirmed."
+      },
+      {
+        "type": "access",
+        "id": "north-escalator",
+        "message": "Northern mezzanine escalator has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "west-lift",
+        "message": "Concourse lift by Pret has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "west-stairs",
+        "message": "West concourse stairs has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "pret",
+        "message": "Pret A Manger · Concourse has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "south-lift",
+        "message": "Lift by the mezzanine approach has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "mezz-stairs",
+        "message": "Mezzanine south stairs has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "mezz-lift",
+        "message": "Mezzanine south lift has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "costa",
+        "message": "Costa Coffee has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "prezzo",
+        "message": "Prezzo has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "wasabi",
+        "message": "Wasabi has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "mezz-escalator",
+        "message": "Northern mezzanine escalator landing has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "parcel",
+        "message": "The Parcel Yard has no supported route from a tested entrance."
+      },
+      {
+        "type": "surface",
+        "id": "parcel-lift",
+        "message": "Interaction point has no stable floor or adequate clearance."
+      },
+      {
+        "type": "access",
+        "id": "parcel-lift",
+        "message": "Lift by The Parcel Yard has no supported route from a tested entrance."
+      },
+      {
+        "type": "surface",
+        "id": "parcel-stairs",
+        "message": "Interaction point has no stable floor or adequate clearance."
+      },
+      {
+        "type": "access",
+        "id": "parcel-stairs",
+        "message": "Stairs by The Parcel Yard has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "buns",
+        "message": "Buns from home has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "leon",
+        "message": "Leon has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "caffe-nero",
+        "message": "Caffè Nero has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "pasty",
+        "message": "Pasty Shop has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "upper-crust",
+        "message": "Upper Crust has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "whsmith",
+        "message": "WHSmith has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "hotel-chocolat",
+        "message": "Hotel Chocolat has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "kiehls",
+        "message": "Kiehl’s has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "boots",
+        "message": "Boots has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "postmark",
+        "message": "Postmark has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "oliver-bonas",
+        "message": "Oliver Bonas has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "pandora",
+        "message": "Pandora has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "starbucks",
+        "message": "Starbucks has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "marks-spencer",
+        "message": "M&S Simply Food has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "pret-square",
+        "message": "Pret A Manger · King’s Cross Square has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "isle-of-flowers",
+        "message": "Isle of Flowers has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "giraffe",
+        "message": "Giraffe has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "greggs",
+        "message": "Greggs has no supported route from a tested entrance."
+      },
+      {
+        "type": "obstruction",
+        "id": "north-accessible-wc",
+        "message": "Interaction point has no stable floor or adequate clearance."
+      },
+      {
+        "type": "access",
+        "id": "north-accessible-wc",
+        "message": "Accessible toilet near Platform 9 has no supported route from a tested entrance."
+      },
+      {
+        "type": "surface",
+        "id": "mezz-accessible",
+        "message": "Interaction point has no stable floor or adequate clearance."
+      },
+      {
+        "type": "access",
+        "id": "mezz-accessible",
+        "message": "Mezzanine accessible toilet has no supported route from a tested entrance."
+      },
+      {
+        "type": "access",
+        "id": "ground-assistance",
+        "message": "Customer assistance symbol · South concourse has no supported route from a tested entrance."
+      }
+    ]
+  },
+  {
+    "station": "Riverside Central",
+    "entrances": 1,
+    "locations": 7,
+    "probes": 357,
+    "platformRoutes": [
+      {
+        "platform": "1",
+        "nodes": [
+          "entry",
+          "south-walk",
+          "stair",
+          "stair-up",
+          "stair-landing",
+          "before-gates",
+          "ticket-gate",
+          "platform-2",
+          "platform-1"
+        ]
+      },
+      {
+        "platform": "2",
+        "nodes": [
+          "entry",
+          "south-walk",
+          "stair",
+          "stair-up",
+          "stair-landing",
+          "before-gates",
+          "ticket-gate",
+          "platform-2"
+        ]
+      },
+      {
+        "platform": "3",
+        "nodes": [
+          "entry",
+          "south-walk",
+          "stair",
+          "stair-up",
+          "stair-landing",
+          "before-gates",
+          "ticket-gate",
+          "platform-2",
+          "platform-3"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "type": "obstruction",
+        "id": "demo-clear-south-walk-ramp-approach",
+        "message": "Marble clearance obstructed near -0.92, 7.50."
+      }
+    ]
+  }
+]

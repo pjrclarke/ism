@@ -1,0 +1,809 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "id": "riverside-demo",
+  "name": "Riverside Central",
+  "crs": null,
+  "demonstration": true,
+  "status": "published",
+  "source": {
+    "name": "Fictional station fixture"
+  },
+  "coordinates": {
+    "unit": "schematic",
+    "metresPerUnit": 7
+  },
+  "floors": [
+    {
+      "id": "g",
+      "name": "Ground concourse",
+      "elevation": 0,
+      "walkable": [
+        [
+          [
+            -11,
+            -5
+          ],
+          [
+            10,
+            -5
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            -11,
+            5
+          ]
+        ]
+      ],
+      "restricted": []
+    },
+    {
+      "id": "p",
+      "name": "Platform level",
+      "elevation": 3.7,
+      "walkable": [
+        [
+          [
+            -8,
+            -7
+          ],
+          [
+            10,
+            -7
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            -8,
+            6
+          ]
+        ]
+      ],
+      "restricted": []
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "floor": "g",
+      "x": -10,
+      "z": 2,
+      "label": "South entrance",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "junction",
+      "floor": "g",
+      "x": -6,
+      "z": 2,
+      "label": "Concourse junction",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ticket",
+      "floor": "g",
+      "x": -6,
+      "z": 4,
+      "label": "Ticket office",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "centre",
+      "floor": "g",
+      "x": 0,
+      "z": 2,
+      "label": "Main concourse",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "coffee",
+      "floor": "g",
+      "x": 0,
+      "z": 4,
+      "label": "Platform Coffee",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "assist",
+      "floor": "g",
+      "x": 4,
+      "z": 4,
+      "label": "Passenger Assistance",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east",
+      "floor": "g",
+      "x": 7,
+      "z": 2,
+      "label": "East lift · ground",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "wc",
+      "floor": "g",
+      "x": 7,
+      "z": -3,
+      "label": "Accessible toilet",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west",
+      "floor": "g",
+      "x": -6,
+      "z": -3,
+      "label": "West lift · ground",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "stairs",
+      "floor": "g",
+      "x": 0,
+      "z": -3,
+      "label": "Central stairs · ground",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west-up",
+      "floor": "p",
+      "x": -6,
+      "z": -3,
+      "label": "West lift · platforms",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "stairs-up",
+      "floor": "p",
+      "x": 0,
+      "z": -3,
+      "label": "Central stairs · platforms",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-up",
+      "floor": "p",
+      "x": 7,
+      "z": 2,
+      "label": "East lift · platforms",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "bridge",
+      "floor": "p",
+      "x": 0,
+      "z": 2,
+      "label": "Platform walkway",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "p1",
+      "floor": "p",
+      "x": -6,
+      "z": 4,
+      "label": "Platform 1",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "p2",
+      "floor": "p",
+      "x": 8,
+      "z": -4,
+      "label": "Platform 2",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "p3",
+      "floor": "p",
+      "x": 0,
+      "z": -6,
+      "label": "Platform 3",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "taxi",
+      "floor": "g",
+      "x": 9,
+      "z": 4,
+      "label": "Taxi rank",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "entry",
+      "to": "junction",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 28,
+      "seconds": 42,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e1",
+      "from": "junction",
+      "to": "ticket",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 14,
+      "seconds": 21,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e2",
+      "from": "junction",
+      "to": "centre",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 42,
+      "seconds": 63,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e3",
+      "from": "centre",
+      "to": "coffee",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 14,
+      "seconds": 21,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e4",
+      "from": "centre",
+      "to": "east",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 49,
+      "seconds": 74,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e5",
+      "from": "east",
+      "to": "assist",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 25,
+      "seconds": 38,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e6",
+      "from": "east",
+      "to": "wc",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 35,
+      "seconds": 53,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e7",
+      "from": "east",
+      "to": "taxi",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 20,
+      "seconds": 30,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e8",
+      "from": "junction",
+      "to": "west",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 35,
+      "seconds": 53,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e9",
+      "from": "centre",
+      "to": "stairs",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 35,
+      "seconds": 53,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e10",
+      "from": "west",
+      "to": "west-up",
+      "kind": "lift",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 5,
+      "seconds": 50,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "asset": "west-lift"
+    },
+    {
+      "id": "e11",
+      "from": "east",
+      "to": "east-up",
+      "kind": "lift",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 5,
+      "seconds": 50,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "asset": "east-lift"
+    },
+    {
+      "id": "e12",
+      "from": "stairs",
+      "to": "stairs-up",
+      "kind": "stair",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": false,
+      "wheelchair": false,
+      "metres": 5,
+      "seconds": 8,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e13",
+      "from": "west-up",
+      "to": "p1",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 49,
+      "seconds": 74,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e14",
+      "from": "west-up",
+      "to": "stairs-up",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 42,
+      "seconds": 63,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e15",
+      "from": "stairs-up",
+      "to": "bridge",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 35,
+      "seconds": 53,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e16",
+      "from": "bridge",
+      "to": "east-up",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 49,
+      "seconds": 74,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e17",
+      "from": "east-up",
+      "to": "p2",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 43,
+      "seconds": 65,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e18",
+      "from": "stairs-up",
+      "to": "p3",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 21,
+      "seconds": 32,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "e19",
+      "from": "p1",
+      "to": "bridge",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": 44,
+      "seconds": 66,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "entry",
+      "node": "entry",
+      "kind": "entrance",
+      "description": "Street-level entrance from the station forecourt.",
+      "name": "South entrance",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "wheelchair": true
+    },
+    {
+      "id": "p1",
+      "node": "p1",
+      "kind": "platform",
+      "description": "West side of the upper level.",
+      "name": "Platform 1",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "1",
+      "wheelchair": true
+    },
+    {
+      "id": "p2",
+      "node": "p2",
+      "kind": "platform",
+      "description": "East side of the upper level.",
+      "name": "Platform 2",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "2",
+      "wheelchair": true
+    },
+    {
+      "id": "p3",
+      "node": "p3",
+      "kind": "platform",
+      "description": "North side of the upper level.",
+      "name": "Platform 3",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "3",
+      "wheelchair": true
+    },
+    {
+      "id": "assist",
+      "node": "assist",
+      "kind": "assistance",
+      "description": "Meet the station team in the main concourse.",
+      "name": "Passenger Assistance",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "wheelchair": true
+    },
+    {
+      "id": "wc",
+      "node": "wc",
+      "kind": "accessible-toilet",
+      "description": "Next to the east lift on the ground concourse.",
+      "name": "Accessible toilet",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "wheelchair": true
+    },
+    {
+      "id": "coffee",
+      "node": "coffee",
+      "kind": "shop",
+      "description": "A coffee counter on the ground concourse.",
+      "name": "Platform Coffee",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "category": "Food & drink",
+      "wheelchair": true
+    },
+    {
+      "id": "ticket",
+      "node": "ticket",
+      "kind": "ticket-office",
+      "description": "Next to the south entrance.",
+      "name": "Ticket office",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "wheelchair": true
+    },
+    {
+      "id": "taxi",
+      "node": "taxi",
+      "kind": "taxi",
+      "description": "Taxi pick-up beside the east end of the concourse.",
+      "name": "Taxi rank",
+      "stepFree": true,
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "wheelchair": true
+    }
+  ],
+  "assets": [
+    {
+      "id": "west-lift",
+      "name": "West lift",
+      "kind": "lift",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-lift",
+      "name": "East lift",
+      "kind": "lift",
+      "source": {
+        "source": "Stationway demonstration fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "assistance": {
+    "description": "For this demonstration, the Passenger Assistance meeting point is on the ground concourse. For a real journey, contact your train operator."
+  }
+}

@@ -1,0 +1,1290 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "id": "riverside-demo",
+  "name": "Riverside Central",
+  "crs": null,
+  "demonstration": true,
+  "status": "published",
+  "source": {
+    "name": "Fictional station level"
+  },
+  "coordinates": {
+    "unit": "schematic",
+    "metresPerUnit": null
+  },
+  "floors": [
+    {
+      "id": "g",
+      "name": "Concourse",
+      "elevation": 0,
+      "walkable": [
+        [
+          [
+            -11,
+            -5
+          ],
+          [
+            11,
+            -5
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            -11,
+            9
+          ]
+        ]
+      ],
+      "restricted": []
+    },
+    {
+      "id": "p",
+      "name": "Platform level",
+      "elevation": 3.6,
+      "walkable": [
+        [
+          [
+            -11,
+            -7
+          ],
+          [
+            11,
+            -7
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            -11,
+            0
+          ]
+        ]
+      ],
+      "restricted": []
+    }
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "floor": "g",
+      "x": 0,
+      "z": 8,
+      "label": "South entrance",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "lobby",
+      "floor": "g",
+      "x": 0,
+      "z": 2,
+      "label": "Main concourse",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "coffee",
+      "floor": "g",
+      "x": -4,
+      "z": 4,
+      "label": "Platform Coffee",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "assistance",
+      "floor": "g",
+      "x": 4,
+      "z": 3,
+      "label": "Passenger Assistance",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "toilet",
+      "floor": "g",
+      "x": 8,
+      "z": 4,
+      "label": "Accessible toilet",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ticket",
+      "floor": "g",
+      "x": -9,
+      "z": 2,
+      "label": "Ticket office",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west",
+      "floor": "g",
+      "x": -7,
+      "z": -3,
+      "label": "West lift · Ground",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west-up",
+      "floor": "p",
+      "x": -7,
+      "z": -3,
+      "label": "West lift · Platforms",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east",
+      "floor": "g",
+      "x": 8,
+      "z": -3,
+      "label": "East lift · Ground",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-up",
+      "floor": "p",
+      "x": 8,
+      "z": -3,
+      "label": "East lift · Platforms",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "stair",
+      "floor": "g",
+      "x": 0,
+      "z": 6,
+      "label": "Central stairs",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "stair-up",
+      "floor": "p",
+      "x": 0,
+      "z": -0.2,
+      "label": "Central stairs landing",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ramp",
+      "floor": "g",
+      "x": -3,
+      "z": 7,
+      "label": "West ramp",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ramp-up",
+      "floor": "p",
+      "x": -3,
+      "z": -0.2,
+      "label": "West ramp landing",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "escalator",
+      "floor": "g",
+      "x": 4,
+      "z": 6,
+      "label": "East escalator",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "escalator-up",
+      "floor": "p",
+      "x": 4,
+      "z": -0.2,
+      "label": "East escalator landing",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "platform-1",
+      "floor": "p",
+      "x": -8,
+      "z": -5,
+      "label": "Platform 1",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "platform-2",
+      "floor": "p",
+      "x": 1,
+      "z": -5,
+      "label": "Platform 2",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "platform-3",
+      "floor": "p",
+      "x": 8,
+      "z": -5,
+      "label": "Platform 3",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ticket-gate",
+      "floor": "p",
+      "x": 1,
+      "z": -2,
+      "label": "Ticket barrier",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "south-walk",
+      "floor": "g",
+      "x": 0,
+      "z": 7.42,
+      "label": "Entrance landing",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ramp-approach",
+      "floor": "g",
+      "x": -3,
+      "z": 7.67,
+      "label": "Southern ramp approach",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "escalator-approach",
+      "floor": "g",
+      "x": 4,
+      "z": 7.42,
+      "label": "Southern escalator approach",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west-cabin-approach",
+      "floor": "g",
+      "x": -7,
+      "z": -1.58,
+      "label": "West lift lobby",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-cabin-approach",
+      "floor": "g",
+      "x": 8,
+      "z": -1.58,
+      "label": "East lift lobby",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "west-upper-approach",
+      "floor": "p",
+      "x": -7,
+      "z": -4.35,
+      "label": "West lift platform landing",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-upper-approach",
+      "floor": "p",
+      "x": 8,
+      "z": -4.35,
+      "label": "East lift platform landing",
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "concourse-side",
+      "floor": "g",
+      "x": 1.55,
+      "z": 7.42,
+      "label": "East side of entrance landing",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "concourse-aisle",
+      "floor": "g",
+      "x": 1.55,
+      "z": 2,
+      "label": "Central concourse aisle",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "stair-landing",
+      "floor": "p",
+      "x": 0,
+      "z": -1.2,
+      "label": "Stair landing",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "before-gates",
+      "floor": "p",
+      "x": 1,
+      "z": -1.15,
+      "label": "South side of ticket barrier",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "after-gates",
+      "floor": "p",
+      "x": 1,
+      "z": -2.85,
+      "label": "North side of ticket barrier",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "walk-3",
+      "from": "lobby",
+      "to": "coffee",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-4",
+      "from": "lobby",
+      "to": "assistance",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-5",
+      "from": "assistance",
+      "to": "toilet",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-6",
+      "from": "lobby",
+      "to": "ticket",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-14",
+      "from": "platform-1",
+      "to": "platform-2",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-15",
+      "from": "platform-2",
+      "to": "platform-3",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-16",
+      "from": "platform-2",
+      "to": "ticket-gate",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-20",
+      "from": "west",
+      "to": "west-up",
+      "kind": "lift",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "asset": "west-lift"
+    },
+    {
+      "id": "walk-21",
+      "from": "east",
+      "to": "east-up",
+      "kind": "lift",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "asset": "east-lift"
+    },
+    {
+      "id": "walk-22",
+      "from": "escalator",
+      "to": "escalator-up",
+      "kind": "escalator",
+      "direction": "forward",
+      "public": true,
+      "ticketed": false,
+      "stepFree": false,
+      "wheelchair": false,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "asset": "east-escalator"
+    },
+    {
+      "id": "walk-23",
+      "from": "stair",
+      "to": "stair-up",
+      "kind": "stair",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": false,
+      "wheelchair": false,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "walk-24",
+      "from": "ramp",
+      "to": "ramp-up",
+      "kind": "ramp",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": false,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-entry-south-walk",
+      "from": "entry",
+      "to": "south-walk",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-south-walk-stair",
+      "from": "south-walk",
+      "to": "stair",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-south-walk-ramp-approach",
+      "from": "south-walk",
+      "to": "ramp-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-ramp-approach-ramp",
+      "from": "ramp-approach",
+      "to": "ramp",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-south-walk-escalator-approach",
+      "from": "south-walk",
+      "to": "escalator-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-escalator-approach-escalator",
+      "from": "escalator-approach",
+      "to": "escalator",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-lobby-west-cabin-approach",
+      "from": "lobby",
+      "to": "west-cabin-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-lobby-east-cabin-approach",
+      "from": "lobby",
+      "to": "east-cabin-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-west-cabin-approach-west",
+      "from": "west-cabin-approach",
+      "to": "west",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-east-cabin-approach-east",
+      "from": "east-cabin-approach",
+      "to": "east",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-west-up-west-upper-approach",
+      "from": "west-up",
+      "to": "west-upper-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-east-up-east-upper-approach",
+      "from": "east-up",
+      "to": "east-upper-approach",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-west-upper-approach-platform-1",
+      "from": "west-upper-approach",
+      "to": "platform-1",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-east-upper-approach-platform-3",
+      "from": "east-upper-approach",
+      "to": "platform-3",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional connected gameplay fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-south-walk-concourse-side",
+      "from": "south-walk",
+      "to": "concourse-side",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-concourse-side-concourse-aisle",
+      "from": "concourse-side",
+      "to": "concourse-aisle",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-concourse-aisle-lobby",
+      "from": "concourse-aisle",
+      "to": "lobby",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-stair-up-stair-landing",
+      "from": "stair-up",
+      "to": "stair-landing",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-stair-landing-before-gates",
+      "from": "stair-landing",
+      "to": "before-gates",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-before-gates-ticket-gate",
+      "from": "before-gates",
+      "to": "ticket-gate",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-ticket-gate-after-gates",
+      "from": "ticket-gate",
+      "to": "after-gates",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "demo-clear-after-gates-platform-2",
+      "from": "after-gates",
+      "to": "platform-2",
+      "kind": "walk",
+      "direction": "both",
+      "public": true,
+      "ticketed": false,
+      "stepFree": true,
+      "wheelchair": true,
+      "metres": null,
+      "seconds": null,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "entry",
+      "node": "entry",
+      "name": "South entrance",
+      "kind": "entrance",
+      "description": "South entrance in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "coffee",
+      "node": "coffee",
+      "name": "Platform Coffee",
+      "kind": "shop",
+      "description": "Coffee and pastries beside the concourse. This storefront is fictional.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "hours": "08:00–18:00 (simulated)",
+      "category": "Coffee shop"
+    },
+    {
+      "id": "assistance",
+      "node": "assistance",
+      "name": "Passenger Assistance",
+      "kind": "assistance",
+      "description": "Passenger Assistance in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "toilet",
+      "node": "toilet",
+      "name": "Accessible toilet",
+      "kind": "accessible-toilet",
+      "description": "Accessible toilet in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "ticket",
+      "node": "ticket",
+      "name": "Ticket office",
+      "kind": "ticket-office",
+      "description": "Ticket office in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "platform-1",
+      "node": "platform-1",
+      "name": "Platform 1",
+      "kind": "platform",
+      "description": "Platform 1 in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "1"
+    },
+    {
+      "id": "platform-2",
+      "node": "platform-2",
+      "name": "Platform 2",
+      "kind": "platform",
+      "description": "Platform 2 in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "2"
+    },
+    {
+      "id": "platform-3",
+      "node": "platform-3",
+      "name": "Platform 3",
+      "kind": "platform",
+      "description": "Platform 3 in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      },
+      "platform": "3"
+    },
+    {
+      "id": "ticket-gate",
+      "node": "ticket-gate",
+      "name": "Ticket barrier",
+      "kind": "barrier",
+      "description": "Ticket barrier in the fictional Riverside Central level.",
+      "stepFree": true,
+      "wheelchair": true,
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "west-lift",
+      "name": "West lift",
+      "kind": "lift",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-lift",
+      "name": "East lift",
+      "kind": "lift",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    },
+    {
+      "id": "east-escalator",
+      "name": "East escalator",
+      "kind": "escalator",
+      "source": {
+        "source": "Fictional station game fixture",
+        "verification": "verified",
+        "confidence": 1
+      }
+    }
+  ],
+  "assistance": {
+    "description": "In this fictional station, the assistance point is on the concourse."
+  },
+  "game": {
+    "spawns": [
+      "entry"
+    ],
+    "tracks": [
+      {
+        "floor": "p",
+        "from": [
+          -11,
+          -7.8
+        ],
+        "to": [
+          11,
+          -7.8
+        ],
+        "source": {
+          "source": "Fictional station game fixture",
+          "verification": "verified",
+          "confidence": 1
+        }
+      }
+    ],
+    "frontages": [
+      {
+        "place": "coffee",
+        "center": [
+          -5.5,
+          4
+        ],
+        "width": 1.85,
+        "depth": 1.2,
+        "bearing": 1.5707963267948966,
+        "style": "coffee"
+      }
+    ],
+    "platformEdges": [
+      {
+        "floor": "p",
+        "from": [
+          -10.7,
+          -6.6
+        ],
+        "to": [
+          10.7,
+          -6.6
+        ]
+      }
+    ]
+  }
+}
