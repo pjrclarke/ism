@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base /ism/ --outDir dist-pages && node scripts/pages.mjs",
     "start": "node --env-file-if-exists=.env server/index.mjs",
     "schema": "node scripts/schema.mjs",
     "report:physical": "vite-node scripts/physical-report.ts",

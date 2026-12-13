@@ -9,11 +9,13 @@ import type { Entity } from './level';
 import { bindings, type Action } from './input';
 import { loadSettings, saveSettings } from './settings';
 import { kingsCrossAccess } from '../kings-cross-access';
+import { sitePath, staticSite } from '../site';
 
 const known=[{id:kingsCross.id,name:kingsCross.name},{id:riverside.id,name:riverside.name}];
 export async function loadGameStation(requested:string|null){
   if(!requested||requested===kingsCross.id)return stationSchema.parse(kingsCross);
   if(requested===riverside.id)return stationSchema.parse(riverside);
+  if(staticSite)throw Error('Station unavailable.');
   const response=await fetch('/api/stations/'+encodeURIComponent(requested),{signal:AbortSignal.timeout(6000)});
   if(!response.ok)throw Error('Station unavailable.');
   const station=stationSchema.parse(await response.json());
@@ -100,7 +102,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
         <details><summary>Change station</summary><div class="game-options"><label for="${id('station-select')}">Playable station</label><select id="${id('station-select')}">${known.map(item=>'<option value="'+item.id+'">'+escape(item.name)+'</option>').join('')}</select><button data-game="change">Load station</button>
           ${(station.game?.spawns?.length??0)>1?'<label for="'+id('spawn')+'">Start from a mapped location</label><select id="'+id('spawn')+'">'+station.game!.spawns!.map(node=>'<option value="'+escape(node)+'">'+escape(nodeMap.get(node)?.label)+'</option>').join('')+'</select><button data-game="spawn">Start at this location</button>':''}
         </div></details>
-        <div class="game-menu-actions"><button data-game="nonvisual">Accessible non-visual exploration</button>${embedded?'':'<a href="/planner?station='+encodeURIComponent(station.id)+'">Open route planner</a>'}</div>
+        <div class="game-menu-actions"><button data-game="nonvisual">Accessible non-visual exploration</button>${embedded?'':'<a href="'+sitePath('planner/?station='+encodeURIComponent(station.id))+'">Open route planner</a>'}</div>
         ${station.demonstration?'<button type="button" data-game="outage" id="'+id('outage')+'">Simulate west lift outage</button>':''}
         ${sourceLink?'<p>King’s Cross uses approximate dimensions from the station plans and architectural references. Floor connections are simulated. <a target="_blank" rel="noopener" href="'+escape(sourceLink)+'">Network Rail floor plan</a> · <a target="_blank" rel="noopener" href="https://studio.prod.goodmaps.io/web/UK/72eea9f0-c82b-4e03-83b3-45e2de9c2b2c?theme=light">GoodMaps floor directory</a></p>':''}
       </div>
@@ -410,7 +412,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
       status.textContent=error instanceof Error&&error.message.includes('spawn')?'The PDF draft needs a walkable area and a spawn point before play.':'3D gameplay is unavailable on this device.';
     }
   })();
-  if(!embedded&&!station.demonstration&&(station.status==='published'||station.id===kingsCross.id)){
+  if(!staticSite&&!embedded&&!station.demonstration&&(station.status==='published'||station.id===kingsCross.id)){
     let pending=false;
     const poll=async()=>{
       if(document.hidden||disposed||pending)return;
@@ -436,7 +438,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
       game?.refresh();
     },45_000);
   }
-  if(!embedded)void fetch('/api/stations',{signal:AbortSignal.timeout(4000)}).then(response=>response.json()).then(items=>{
+  if(!staticSite&&!embedded)void fetch('/api/stations',{signal:AbortSignal.timeout(4000)}).then(response=>response.json()).then(items=>{
     if(disposed||!Array.isArray(items))return;
     for(const item of items)if(typeof item?.id==='string'&&typeof item?.name==='string'&&!known.some(known=>known.id===item.id))
       stationSelect.append(new Option(item.name,item.id));

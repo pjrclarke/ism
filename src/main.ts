@@ -8,6 +8,7 @@ import { kingsCrossAccess } from './kings-cross-access';
 import type { Scene } from './scene';
 import { mountAdmin } from './admin';
 import { setupExplorer } from './explore';
+import { pageRoute, sitePath, staticSite } from './site';
 
 const root = document.querySelector<HTMLElement>('#app')!;
 
@@ -23,12 +24,13 @@ async function mount() {
   if(requested&&!preview&&requested!==fixture.id){
     root.textContent='Loading station map and checking route data…';
     try {
+      if(staticSite)throw Error();
       const id=requested;
       const response=await fetch('/api/stations/'+encodeURIComponent(id));
       station=stationSchema.parse(await response.json());
       if(station.status!=='published') throw Error();
     } catch {
-      root.innerHTML='<main class="admin"><h1>Station unavailable</h1><p>The station map could not be loaded.</p><a href="/?station=riverside-demo">Open the demonstration station</a></main>';
+      root.innerHTML='<main class="admin"><h1>Station unavailable</h1><p>The station map could not be loaded.</p><a href="'+sitePath('?station=riverside-demo')+'">Open the demonstration station</a></main>';
       return;
     }
   }
@@ -67,7 +69,7 @@ async function mount() {
   const badge=preview?'PDF map preview':station.demonstration?'Demonstration station':'Published station map';
   root.innerHTML=`
     <a href="#planner" class="skip">Skip to route planner</a>
-    <header class="top"><a href="/" class="brand"><span class="mark" aria-hidden="true">⇄</span> station<span>way</span></a><div class="top-links"><a href="#assistance">Passenger Assistance</a><button id="prefs-open"><span aria-hidden="true">☷</span> Accessibility</button></div></header>
+    <header class="top"><a href="${sitePath()}" class="brand"><span class="mark" aria-hidden="true">⇄</span> station<span>way</span></a><div class="top-links"><a href="#assistance">Passenger Assistance</a><button id="prefs-open"><span aria-hidden="true">☷</span> Accessibility</button></div></header>
     <main class="shell">
       <section class="station-head"><div><p class="eyebrow">STATION NAVIGATION</p><h1>${escape(station.name)}</h1><p class="subtitle">${preview?'Roll through the ground level and mezzanine in this interactive map preview.':'Explore the station and plan an accessible route.'}</p></div><span class="demo"><span aria-hidden="true">◆</span> ${badge}</span></section>
       <div class="layout">
@@ -113,7 +115,7 @@ async function mount() {
         <section class="panel" id="assistance"><h2>Passenger Assistance</h2><p>${escape(station.assistance.description)}</p>${station.crs==='KGX'?kingsCrossAccess:station.assistance.phone?'<p>'+escape(station.assistance.phone)+'</p>':''}</section>
       </div>
     </main>
-    <footer><span>Stationway</span><a href="/">King’s Cross preview</a><a href="/?station=riverside-demo">Demonstration station</a><form id="station-form"><label for="station-search">Find a station</label><input id="station-search" list="station-options" placeholder="Station name or CRS"><datalist id="station-options"></datalist><button>Open</button></form><a href="/admin">Station administration</a></footer>
+    <footer><span>Stationway</span><a href="${sitePath()}">King’s Cross preview</a><a href="${sitePath('?station=riverside-demo')}">Demonstration station</a><form id="station-form"><label for="station-search">Find a station</label><input id="station-search" list="station-options" placeholder="Station name or CRS"><datalist id="station-options"></datalist><button>Open</button></form>${staticSite?'':'<a href="'+sitePath('admin')+'">Station administration</a>'}</footer>
     <details id="mobile-route" class="mobile-route" hidden><summary id="mobile-summary">Current route</summary><p id="mobile-route-info"></p><a id="show-directions" href="#results">Go to route directions</a></details>
     <p id="announce" class="sr" role="status" aria-atomic="true"></p>
     <dialog id="preferences" aria-labelledby="prefs-title"><form method="dialog"><div class="dialog-title"><h2 id="prefs-title">Accessibility preferences</h2><button aria-label="Close preferences">×</button></div></form>
@@ -383,7 +385,8 @@ async function mount() {
     }
   });
   let catalogue=[{id:kingsCross.id,name:kingsCross.name,crs:kingsCross.crs as string|null},{id:fixture.id,name:fixture.name,crs:null as string|null}];
-  void fetch('/api/stations').then(response=>response.json()).then(items=>{
+  $('station-options').innerHTML=catalogue.map(item=>'<option value="'+escape(item.name)+'"></option>').join('');
+  if(!staticSite)void fetch('/api/stations').then(response=>response.json()).then(items=>{
     if(!Array.isArray(items))return;
     catalogue=[...catalogue,...items.filter(item=>item&&typeof item.id==='string'&&typeof item.name==='string')];
     $('station-options').innerHTML=catalogue.map(item=>'<option value="'+escape(item.name)+'"></option>').join('');
@@ -392,7 +395,7 @@ async function mount() {
     event.preventDefault();
     const query=$<HTMLInputElement>('station-search').value.trim().toLowerCase();
     const match=catalogue.find(item=>item.id.toLowerCase()===query||item.name.toLowerCase()===query||item.crs?.toLowerCase()===query);
-    if(match)location.href=match.id===kingsCross.id?'/planner':'/planner?station='+encodeURIComponent(match.id);
+    if(match)location.href=sitePath('planner/'+(match.id===kingsCross.id?'':'?station='+encodeURIComponent(match.id)));
     else announce('No matching published station.');
   });
   persist();renderLive();renderPlace();renderDirectory();recalculate();setView(view);
@@ -409,7 +412,7 @@ async function mount() {
     if(view==='3d')setView('2d');
     announce('3D unavailable. Showing 2D map.');
   } finally {$('map-loading')?.remove();}
-  if(!station.demonstration&&(!preview||station.crs==='KGX')){
+  if(!staticSite&&!station.demonstration&&(!preview||station.crs==='KGX')){
     let pending=false;
     async function poll(){
       if(document.hidden||pending)return;
@@ -424,14 +427,16 @@ async function mount() {
   }
 }
 
-if (location.pathname === '/admin') mountAdmin(root);
-else if(location.pathname === '/planner') void mount();
+if(pageRoute==='admin'){
+  if(staticSite)root.innerHTML='<main class="admin"><h1>Station administration</h1><p>Station administration requires the Stationway server.</p><a href="'+sitePath()+'">Open King’s Cross</a></main>';
+  else mountAdmin(root);
+}else if(pageRoute==='planner')void mount();
 else {
   root.innerHTML='<main class="admin" role="status"><h1>Loading Stationway</h1><p>Loading station data…</p></main>';
   void import('./game/app').then(async({loadGameStation,mountGame})=>{
     const station=await loadGameStation(new URLSearchParams(location.search).get('station'));
     mountGame(root,station);
   }).catch(()=>{
-    root.innerHTML='<main class="admin"><h1>Station unavailable</h1><p>The station level could not be loaded.</p><a href="/">Open King’s Cross</a> · <a href="/planner">Open accessible station planner</a></main>';
+    root.innerHTML='<main class="admin"><h1>Station unavailable</h1><p>The station level could not be loaded.</p><a href="'+sitePath()+'">Open King’s Cross</a> · <a href="'+sitePath('planner/')+'">Open accessible station planner</a></main>';
   });
 }

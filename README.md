@@ -2,6 +2,12 @@
 
 Stationway is a fullscreen Three.js marble exploration game with Rapier rigid-body physics. The home page is a playable preview traced from the supplied May 2025 London King’s Cross map. Riverside Central is a fictional test level with two floors, lifts, stairs, a ramp, an escalator and simulated departures. The route planner and station administration remain separate.
 
+## Publish the GitHub Pages preview
+
+The Pages build targets `https://pjrclarke.github.io/ism/`. In the repository, set **Settings → Pages → Source** to **GitHub Actions**, then run **Publish Stationway preview** from the **Actions** tab. The workflow runs `npm run build:pages` and publishes `dist-pages/`. It includes a direct page at `/ism/planner/`.
+
+GitHub Pages serves the bundled King’s Cross and Riverside previews. Live Darwin data and administration require a separate Node deployment using `npm run build` and `npm start`. Keep Darwin credentials in the backend environment.
+
 ## Run locally
 
 Requires Node.js 24 and npm. PostgreSQL is needed for station ingestion, review and publication. The fictional station works without a database.
