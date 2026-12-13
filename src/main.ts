@@ -4,6 +4,7 @@ import kingsCross from '../data/kings-cross-preview.json';
 import { stationSchema, type Place, type Station } from './model';
 import { alternatives, defaults, type Route } from './routing';
 import { current, demoLive, liveSchema, unavailable } from './live';
+import { kingsCrossAccess } from './kings-cross-access';
 import type { Scene } from './scene';
 import { mountAdmin } from './admin';
 import { setupExplorer } from './explore';
@@ -109,7 +110,7 @@ async function mount() {
       <div class="lower">
         <section class="panel" id="place-info" aria-label="Destination information"></section>
         <section class="panel" id="live-panel" aria-label="Lift status and departures"></section>
-        <section class="panel" id="assistance"><h2>Passenger Assistance</h2><p>${escape(station.assistance.description)}</p>${station.assistance.phone?'<p>'+escape(station.assistance.phone)+'</p>':''}</section>
+        <section class="panel" id="assistance"><h2>Passenger Assistance</h2><p>${escape(station.assistance.description)}</p>${station.crs==='KGX'?kingsCrossAccess:station.assistance.phone?'<p>'+escape(station.assistance.phone)+'</p>':''}</section>
       </div>
     </main>
     <footer><span>Stationway</span><a href="/">King’s Cross preview</a><a href="/?station=riverside-demo">Demonstration station</a><form id="station-form"><label for="station-search">Find a station</label><input id="station-search" list="station-options" placeholder="Station name or CRS"><datalist id="station-options"></datalist><button>Open</button></form><a href="/admin">Station administration</a></footer>
@@ -176,7 +177,7 @@ async function mount() {
     else{$('place-info').innerHTML=content;rendered.set($('place-info'),content);}
   }
   function serviceList(services:typeof live.departures){
-    return '<ul class="service-list">'+services.map(service=>'<li><strong>'+escape(time(service.scheduled))+' · '+escape(service.destination)+'</strong><span>'+escape(service.operator)+' · '+(service.platform?'Platform '+escape(service.platform):'Platform unconfirmed')+'</span><span>'+escape(service.cancelled?'Cancelled':service.expected?'Expected '+time(service.expected):'Expected time unavailable')+'</span>'+(service.message?'<span>'+escape(service.message)+'</span>':'')+(!service.cancelled&&service.platform?'<button data-service="'+escape(service.id)+'">Route to train</button>':'')+'</li>').join('')+'</ul>';
+    return '<ul class="service-list">'+services.map(service=>'<li><strong>'+escape(time(service.scheduled))+' · '+escape(service.destination)+'</strong><span>'+escape(service.operator)+' · '+(service.platform?'Platform '+escape(service.platform):'Platform unconfirmed')+'</span><span>'+escape(service.cancelled?'Cancelled':service.expected?'Expected '+time(service.expected):'Expected time unavailable')+'</span>'+(service.message?'<span>'+escape(service.message)+'</span>':'')+(!preview&&!service.cancelled&&service.platform?'<button data-service="'+escape(service.id)+'">Route to train</button>':'')+'</li>').join('')+'</ul>';
   }
   function renderLive(preserveFocus=false){
     const feed=current(live);
@@ -408,13 +409,17 @@ async function mount() {
     if(view==='3d')setView('2d');
     announce('3D unavailable. Showing 2D map.');
   } finally {$('map-loading')?.remove();}
-  if(!station.demonstration&&!preview){
+  if(!station.demonstration&&(!preview||station.crs==='KGX')){
+    let pending=false;
     async function poll(){
+      if(document.hidden||pending)return;
+      pending=true;
       try{
         const response=await fetch('/api/stations/'+encodeURIComponent(station.id)+'/live',{signal:AbortSignal.timeout(5000)});
         updateLive(liveSchema.parse(await response.json()));
-      }catch{updateLive(unavailable());}
+      }catch{updateLive(unavailable());}finally{pending=false;}
     }
+    document.addEventListener('visibilitychange',poll);
     void poll();setInterval(poll,30_000);
   }
 }

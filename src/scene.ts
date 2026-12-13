@@ -6,8 +6,7 @@ import type { Live } from './live';
 
 const palette = [0xd5dff0,0xc2e4e1,0xe9decf];
 export function createScene(host:HTMLElement, station:Station, select:(id:string)=>void) {
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  const renderer=new T.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});
   renderer.setClearColor(0,0);
   renderer.domElement.setAttribute('aria-hidden','true');
   host.prepend(renderer.domElement);
@@ -115,7 +114,7 @@ export function createScene(host:HTMLElement, station:Station, select:(id:string
     camera.top=span/2;camera.bottom=-span/2;
     camera.near=.1;camera.far=10000;
     camera.updateProjectionMatrix();
-    renderer.setSize(width,height);
+    renderer.setDrawingBufferSize(width,height,Math.min(devicePixelRatio,1.15,Math.sqrt(1_100_000/(width*height))));
     draw();
   }
   function clear(group:T.Group) {
@@ -162,6 +161,7 @@ export function createScene(host:HTMLElement, station:Station, select:(id:string
     draw();
   }
   function draw() {
+    if(document.hidden||host.hidden)return;
     renderer.render(scene,camera);
     for(const [label,entry] of labels){
       const point=entry.position().project(camera);

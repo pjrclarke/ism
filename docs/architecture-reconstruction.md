@@ -20,6 +20,14 @@ The public concourse now extends to the station-side retail faces. Shop interact
 
 The entrance models include collidable brick wings and fixed glazing around the doorway openings. The three outdoor starts sit on expanded paved forecourts with benches and planted areas. The forecourt furniture and wing dimensions are illustrative. Signs use textures drawn at the aspect ratio of their physical panels, and uploaded retail marks keep their native proportions.
 
+## Train animation with approved data
+
+The preview uses one modelled rail lane wherever the schematic has a single gap between two platform edges. A lane may therefore have two platform labels. Both labels refer to one occupied space in the preview. Confirm the individual track alignments and stopping points before enabling live movement for those platforms.
+
+1. Extend the server-side Darwin adapter to read arrivals and departures and reconcile them with stable service identities. Keep predicted times distinct from actual movement events and retain the provider timestamps. [National Rail Live Departure Boards documentation](https://realtime.nationalrail.co.uk/LDBWS/docs/documentation.html)
+2. Resolve each confirmed platform to an approved lane, direction and stop point. Reserve each lane for at most one train at a time. Services with unconfirmed or conflicting assignments stay on the board until the platform can be resolved.
+3. Drive the train model along the lane through approach, stopped and departing states. Mark prediction-based movement as estimated. Use actual events from a feed that exposes them for confirmed arrival and departure. Keep updates idempotent and let cancellations, revisions and stale data stop outdated animations. [National Rail Darwin feeds and Push Port](https://www.nationalrail.co.uk/developers/darwin-data-feeds/)
+
 ## Reproduce and review
 
 ```sh

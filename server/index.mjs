@@ -8,6 +8,7 @@ import { components, stationSchema } from '../src/model.ts';
 import { canTraverse } from '../src/geometry.ts';
 import { unavailable } from '../src/live.ts';
 import { createProvider } from './provider.mjs';
+import kingsCross from '../data/kings-cross-preview.json' with {type:'json'};
 
 const app=express();
 const db=process.env.DATABASE_URL?new pg.Pool({connectionString:process.env.DATABASE_URL,max:10,statement_timeout:8000}):null;
@@ -58,7 +59,7 @@ app.get('/api/stations/:id',async(req,res)=>{
   return model?res.json(model):res.status(404).json({error:'Station unavailable.'});
 });
 app.get('/api/stations/:id/live',async(req,res)=>{
-  const model=await published(req.params.id);
+  const model=req.params.id===kingsCross.id?kingsCross:await published(req.params.id);
   res.json(model?await provider.read(model):unavailable());
 });
 let jobs=0;

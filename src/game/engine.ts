@@ -30,10 +30,12 @@ export async function createGame(options:{
 }){
   const {station,settings}=options;
   await R.init();
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:settings.quality==='high'?'default':'low-power'});
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
   renderer.shadowMap.enabled=settings.quality==='high';
+  renderer.shadowMap.autoUpdate=false;
+  renderer.shadowMap.needsUpdate=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.domElement.setAttribute('aria-hidden','true');
   options.canvas.append(renderer.domElement);
@@ -45,7 +47,7 @@ export async function createGame(options:{
   scene.add(new T.HemisphereLight(0xebf2e9,0x918272,1.84));
   const sun=new T.DirectionalLight(0xffead0,2.35);
   sun.position.set(-16,29,13);sun.castShadow=true;
-  sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.mapSize.set(1024,1024);
   sun.shadow.camera.left=-29;sun.shadow.camera.right=29;sun.shadow.camera.top=29;sun.shadow.camera.bottom=-29;
   sun.shadow.normalBias=.035;sun.shadow.bias=-.0004;sun.shadow.radius=2;
   scene.add(sun,sun.target);
@@ -66,7 +68,7 @@ export async function createGame(options:{
   const marbleCollider=world.createCollider(R.ColliderDesc.ball(radius).setFriction(1.12).setRestitution(.08),ball);
   const marble=new T.Group();
   const shell=new T.Mesh(new T.SphereGeometry(radius,40,26),new T.MeshPhysicalMaterial({color:0xffbc49,roughness:.23,metalness:.16,clearcoat:.6}));
-  shell.castShadow=true;shell.receiveShadow=true;marble.add(shell);
+  shell.receiveShadow=true;marble.add(shell);
   const band=new T.Mesh(new T.TorusGeometry(radius*.981,.023,12,48),new T.MeshStandardMaterial({color:0xfff3bf,roughness:.44}));
   band.rotation.x=.54;marble.add(band);
   const seam=new T.Mesh(new T.TorusGeometry(radius*.96,.014,8,48),new T.MeshStandardMaterial({color:0xc16e39,roughness:.62}));
@@ -82,7 +84,13 @@ export async function createGame(options:{
   const focus=new T.Vector3().copy(spawn),safe=new T.Vector3().copy(spawn);
   const defaultZoom=expanded?10.5:5.6,defaultPitch=expanded?.23:.55;
   let yaw=0,pitch=defaultPitch,zoom=defaultZoom,mode=0,frame=0,disposed=false,contextLost=false,last=performance.now(),accumulator=0,visualTime=0;
-  let lastRender=0;
+  let lastRender=0,idleTimer=0,dirty=true,settleUntil=0,lastActive=false;
+  let slowFrames=0,scale=1,bufferWidth=0,bufferHeight=0,pixelRatio=0,lastQuality=settings.quality,ready=false;
+  for(const link of level.links){
+    if(link.deck)link.deck.castShadow=false;
+    if(link.steps)link.steps.castShadow=false;
+    for(const door of link.doors?.flat()??[])door.castShadow=false;
+  }
   let nearby:Entity|undefined,floorId='',floorLabel='',riding:Link|undefined,groundY=spawn.y-radius,grounded=false,checkpoint=0;
   let distanceRolled=0;
   let cabinEntity:string|undefined;
@@ -92,14 +100,16 @@ export async function createGame(options:{
   const floors=new Map(station.floors.map(floor=>[floor.id,floor]));
   const nodes=new Map(station.nodes.map(node=>[node.id,node]));
   const input=createInput(options.canvas,options.stick,options.onAction,
-    (horizontal,vertical)=>{yaw+=horizontal*.0042*settings.sensitivity;pitch=T.MathUtils.clamp(pitch+vertical*.004*settings.sensitivity,.11,1.32);},
-    delta=>zoom=T.MathUtils.clamp(zoom*Math.exp(delta*.0012),3.2,28),
+    (horizontal,vertical)=>{if(horizontal||vertical){yaw+=horizontal*.0042*settings.sensitivity;pitch=T.MathUtils.clamp(pitch+vertical*.004*settings.sensitivity,.11,1.32);dirty=true;}},
+    delta=>{zoom=T.MathUtils.clamp(zoom*Math.exp(delta*.0012),3.2,28);dirty=true;},
     ()=>settings.keys,()=>!options.paused());
   renderer.domElement.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();contextLost=true;input.clear();
+    event.preventDefault();contextLost=true;stopLoop();input.clear();
     options.onMessage('Graphics paused. The non-visual mode is available in the pause menu.');
   });
-  renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;options.onMessage('Graphics restored.');});
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    contextLost=false;renderer.shadowMap.needsUpdate=true;wake();options.onMessage('Graphics restored.');
+  });
   const queryFlags=R.QueryFilterFlags.EXCLUDE_SENSORS;
   const keyDirection=(value:{x:number,z:number})=>{
     const angle=mode===3?Math.PI*.25:yaw;
@@ -107,19 +117,25 @@ export async function createGame(options:{
   };
   function resize(){
     const width=options.canvas.clientWidth||1,height=options.canvas.clientHeight||1;
-    renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==='low'?.8:1.75));
-    renderer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();
+    const budget=settings.quality==='high'?2_000_000:settings.quality==='low'?650_000:1_100_000;
+    const limit=settings.quality==='high'?1.5:settings.quality==='low'?.8:1.15;
+    const ratio=Math.min(devicePixelRatio,limit,Math.sqrt(budget/(width*height)))*scale;
+    if(bufferWidth===width&&bufferHeight===height&&pixelRatio===ratio)return;
+    bufferWidth=width;bufferHeight=height;pixelRatio=ratio;
+    renderer.setDrawingBufferSize(width,height,ratio);
+    camera.aspect=width/height;camera.updateProjectionMatrix();dirty=true;
   }
   const observer=new ResizeObserver(resize);observer.observe(options.canvas);resize();
   function findFloor(y:number){
-    return [...station.floors].sort((a,b)=>Math.abs(a.elevation-y)-Math.abs(b.elevation-y))[0];
+    return station.floors.reduce((nearest,floor)=>Math.abs(floor.elevation-y)<Math.abs(nearest.elevation-y)?floor:nearest);
   }
+  const sensors=level.entities.flatMap(entity=>entity.sensors.map(sensor=>({entity,sensor,center:sensor.translation()})));
   function scan(){
     let next:Entity|undefined,nearest=Infinity;
-    for(const entity of level.entities)for(const sensor of entity.sensors){
-      if(!world.intersectionPair(marbleCollider,sensor))continue;
-      const center=sensor.translation();
-      const distance=(present.x-center.x)**2+(present.y-center.y)**2+(present.z-center.z)**2-(entity.link?.lift?1.24:0);
+    for(const {entity,sensor,center} of sensors){
+      const separation=(present.x-center.x)**2+(present.y-center.y)**2+(present.z-center.z)**2;
+      if(separation>1.56**2||!world.intersectionPair(marbleCollider,sensor))continue;
+      const distance=separation-(entity.link?.lift?1.24:0);
       if(distance<nearest){nearest=distance;next=entity;}
     }
     if(nearby!==next){
@@ -168,17 +184,21 @@ export async function createGame(options:{
     }
     if(riding){if(riding.lift)riding.lift.carrying=false;riding=undefined;}
     ball.setTranslation(point,true);ball.setLinvel({x:0,y:0,z:0},true);ball.setAngvel({x:0,y:0,z:0},true);
+    grounded=false;dirty=true;
     previous.copy(point);present.copy(point);focus.copy(point);
     if(toStart||node){distanceRolled=0;options.onDistance?.(0);}
     safe.copy(point);assistedLegs=[];
     if(guidance)guidance.assisted=false;
     input.clear();options.onMessage(node?'Started at '+(nodes.get(node)?.label??'the selected location')+'.':toStart?'Returned to the starting point.':'Returned to the last safe position.');
   }
+  let lastRestrictionCheck=-Infinity;
   function updateLinks(delta:number){
-    const feed=options.live();
+    const now=performance.now();
+    const feed=delta===0||now-lastRestrictionCheck>=500?options.live():undefined;
+    if(feed)lastRestrictionCheck=now;
     for(const link of level.links){
       const previousMessage=link.disabled;
-      link.disabled=connectionRestriction(link,station,settings,feed);
+      if(feed)link.disabled=connectionRestriction(link,station,settings,feed);
       if(previousMessage!==link.disabled&&nearby?.link===link)options.onNear(nearby);
       const [a,b]=link.points;
       const deltaXZ=new T.Vector3(b.x-a.x,0,b.z-a.z);
@@ -236,8 +256,6 @@ export async function createGame(options:{
         gate.setEnabled(Boolean(link.disabled)||reverse&&!arriving);
       }
       if(link.edge.kind==='escalator'&&!link.disabled){
-        const phase=(visualTime*2.7)%1;
-        if(link.steps&&!settings.motion)link.steps.userData.animate(link.edge.direction==='reverse'?1-phase:phase);
         if(link.conveying&&grounded){
           const velocity=ball.linvel();
           const along=(velocity.x*rideAxis.x+velocity.z*rideAxis.z)*sign;
@@ -254,7 +272,8 @@ export async function createGame(options:{
     if(!riding||riding.lift?.phase==='travelling'){
       const velocity=ball.linvel();
       const horizontal=new T.Vector3(velocity.x,0,velocity.z);
-      const speed=riding?.65:precision?1.55:settings.requirements.luggage?2.6:4.3;
+      const liftPrecision=precision&&nearby?.link?.lift;
+      const speed=(riding||liftPrecision)?.65:precision?1.55:settings.requirements.luggage?2.6:4.3;
       const target=direction.clone().multiplyScalar(brake?0:settings.speed*speed);
       const stoppingInCabin=Boolean(nearby?.link?.lift&&inLift(nearby));
       const gain=brake?16:direction.lengthSq()>0?6.5:stoppingInCabin?14:3.15;
@@ -310,12 +329,30 @@ export async function createGame(options:{
     }
     camera.position.copy(target).add(offset);camera.lookAt(target);camera.updateMatrixWorld();
   }
+  function stopLoop(){
+    cancelAnimationFrame(frame);window.clearTimeout(idleTimer);
+    frame=idleTimer=0;accumulator=0;lastActive=false;slowFrames=0;
+  }
+  function wake(){
+    if(!ready||disposed||contextLost||document.hidden)return;
+    stopLoop();dirty=true;last=performance.now();frame=requestAnimationFrame(tick);
+  }
+  function visibility(){
+    if(document.hidden){stopLoop();input.clear();}
+    else wake();
+  }
   function tick(now:number){
-    if(disposed)return;
-    if(contextLost){last=now;frame=requestAnimationFrame(tick);return;}
-    const delta=Math.min(.20,(now-last)/1000);last=now;
+    frame=idleTimer=0;
+    if(disposed||contextLost||document.hidden)return;
+    const delta=Math.min(lastActive?.20:.05,(now-last)/1000);last=now;
     const movement=input.read();
-    if(!options.paused()){
+    const paused=options.paused();
+    const speed=paused?null:ball.linvel();
+    const active=!!speed&&(movement.x!==0||movement.z!==0||!grounded||Math.hypot(speed.x,speed.y,speed.z)>.018||
+      assistedLegs.length>0||level.links.some(link=>link.conveying||link.lift?.target!==undefined||
+        link.lift?.phase==='arrived'||link.lift?.phase==='opening'));
+    if(active){
+      settleUntil=now+(settings.motion?0:450);
       accumulator+=delta;visualTime+=delta;
       const direction=keyDirection(movement);
       if(direction.lengthSq()>0&&assistedLegs.length){assistedLegs=[];if(guidance)guidance.assisted=false;}
@@ -335,14 +372,27 @@ export async function createGame(options:{
       }
       while(accumulator>=DT){step(direction,movement.precision,movement.brake);accumulator-=DT;}
     }else accumulator=0;
-    if(!options.paused()||now-lastRender>240){
-      follow(options.paused()?1:accumulator/DT);
+    const settling=!paused&&now<settleUntil;
+    const interval=settings.quality==='high'?1000/45:1000/30;
+    if((dirty||active||settling)&&now-lastRender>=interval-1){
+      if(settings.quality==='auto'&&active&&lastActive&&now-lastRender>48){
+        if(++slowFrames>=12&&scale>.58){scale=Math.max(.58,scale*.85);resize();slowFrames=0;}
+      }else slowFrames=0;
+      if(active&&!settings.motion)for(const link of level.links){
+        if(link.edge.kind!=='escalator'||link.disabled||!link.steps)continue;
+        const phase=(visualTime*2.7)%1;
+        link.steps.userData.animate(link.edge.direction==='reverse'?1-phase:phase);
+      }
+      follow(active?accumulator/DT:1);
       renderer.render(scene,camera);
-      lastRender=now;
+      lastRender=now;dirty=false;
     }
-    frame=requestAnimationFrame(tick);
+    lastActive=active;
+    if(active||dirty||settling)frame=requestAnimationFrame(tick);
+    else idleTimer=window.setTimeout(()=>{frame=requestAnimationFrame(tick);},paused?90:35);
   }
   function clearGuide(){
+    dirty=true;
     for(const child of guide.children)if(child instanceof T.Mesh)child.geometry.dispose();
     guide.clear();
   }
@@ -379,12 +429,16 @@ export async function createGame(options:{
     nearby:()=>nearby,
     reset,
     clearInput:input.clear,
-    camera(){mode=(mode+1)%4;options.onMessage(['Third-person camera','Close-follow camera','Overhead camera','Isometric camera'][mode]);},
-    resetCamera(){yaw=0;pitch=defaultPitch;zoom=defaultZoom;mode=0;},
-    zoom(delta:number){zoom=T.MathUtils.clamp(zoom+delta,3.2,28);},
-    look(amount:number){yaw+=amount;},
+    camera(){mode=(mode+1)%4;dirty=true;options.onMessage(['Third-person camera','Close-follow camera','Overhead camera','Isometric camera'][mode]);},
+    resetCamera(){yaw=0;pitch=defaultPitch;zoom=defaultZoom;mode=0;dirty=true;},
+    zoom(delta:number){zoom=T.MathUtils.clamp(zoom+delta,3.2,28);dirty=true;},
+    look(amount:number){yaw+=amount;dirty=true;},
     refresh(){
-      renderer.shadowMap.enabled=settings.quality==='high';resize();
+      if(lastQuality!==settings.quality){
+        lastQuality=settings.quality;scale=1;
+        renderer.shadowMap.enabled=settings.quality==='high';renderer.shadowMap.needsUpdate=true;
+      }
+      dirty=true;resize();
       updateLinks(0);drawGuide();
       const feed=current(options.live());
       for(const entity of level.entities)entity.board?.(feed);
@@ -414,14 +468,14 @@ export async function createGame(options:{
     },
     inLift,
     dispose(){
-      disposed=true;cancelAnimationFrame(frame);observer.disconnect();input.dispose();
+      disposed=true;stopLoop();document.removeEventListener('visibilitychange',visibility);observer.disconnect();input.dispose();
       clearHighlight();clearGuide();guideMaterial.dispose();level.dispose();world.free();
       scene.traverse(object=>{if(object instanceof T.Mesh){object.geometry.dispose();if(object.material instanceof T.Material)object.material.dispose();}});
       liftClosed.dispose();liftOpen.dispose();renderer.dispose();renderer.domElement.remove();
     }
   };
   try{await renderer.compileAsync(scene,camera);}catch(error){engine.dispose();throw error;}
-  frame=requestAnimationFrame(tick);
+  ready=true;document.addEventListener('visibilitychange',visibility);wake();
   return engine;
 }
 export type Game=Awaited<ReturnType<typeof createGame>>;

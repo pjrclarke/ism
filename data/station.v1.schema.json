@@ -1022,6 +1022,11 @@
                 "minLength": 1,
                 "maxLength": 120
               },
+              "oppositePlatform": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
               "source": {
                 "type": "object",
                 "properties": {

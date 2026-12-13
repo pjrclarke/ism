@@ -2410,7 +2410,7 @@
     {
       "id": "concourse-stair-lower",
       "floor": "g",
-      "x": 31.5,
+      "x": 33.3,
       "z": 61.125,
       "label": "Mezzanine stair ? Concourse",
       "source": {
@@ -2422,7 +2422,7 @@
     {
       "id": "concourse-stair-upper",
       "floor": "m",
-      "x": 28.875,
+      "x": 29.65,
       "z": 70.3125,
       "label": "Mezzanine stair ? upper landing",
       "source": {
@@ -2458,7 +2458,7 @@
     {
       "id": "concourse-stair-approach",
       "floor": "g",
-      "x": 31.99,
+      "x": 33.97,
       "z": 59.415,
       "label": "Concourse stairs",
       "source": {
@@ -4227,21 +4227,24 @@
         "verification": "unverified",
         "confidence": 0.7
       },
-      "category": "grocery"
+      "category": "grocery",
+      "website": "https://www.waitrose.com/find-a-store/kings-cross-station"
     },
     {
       "id": "harry",
       "node": "harry",
       "kind": "shop",
       "name": "Harry Potter Shop",
-      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed.",
+      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed. Retailer hours checked 13 December 2026.",
       "stepFree": null,
       "source": {
         "source": "Network Rail King’s Cross station map, May 2025 · manually traced preview",
         "verification": "unverified",
         "confidence": 0.7
       },
-      "category": "news"
+      "category": "news",
+      "website": "https://harrypottershop.co.uk/pages/faqs/-what-are-the-kings-cross-opening-hours",
+      "hours": "Mon?Sat 08:00?22:00. Sun and bank holidays 09:00?20:00."
     },
     {
       "id": "boulevard",
@@ -4426,14 +4429,16 @@
       "node": "parcel",
       "kind": "shop",
       "name": "The Parcel Yard",
-      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed.",
+      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed. Retailer hours checked 13 December 2026.",
       "stepFree": null,
       "source": {
         "source": "Network Rail King’s Cross station map, May 2025 · manually traced preview",
         "verification": "unverified",
         "confidence": 0.7
       },
-      "category": "restaurant"
+      "category": "restaurant",
+      "website": "https://www.parcelyard.co.uk/",
+      "hours": "Regular pub hours: Mon?Sat 08:00?22:30, Sun 09:00?18:00. See Fuller?s for food and seasonal hours."
     },
     {
       "id": "parcel-lift",
@@ -4714,14 +4719,17 @@
       "node": "leon",
       "name": "Leon",
       "kind": "shop",
-      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed.",
+      "description": "Retail footprint or frontage identified in the May 2025 station map. Opening hours, shop interior and entrance accessibility are unconfirmed. Retailer status checked 13 December 2026.",
       "stepFree": null,
       "source": {
         "source": "May 2025 Network Rail PDF · graphical trace for review",
         "verification": "unverified",
         "confidence": 0.76
       },
-      "category": "restaurant"
+      "category": "restaurant",
+      "website": "https://leon.co/restaurants/kings-cross-station/",
+      "phone": "07973 259 924",
+      "hours": "Temporarily closed according to LEON. Check the retailer?s page before visiting."
     },
     {
       "id": "caffe-nero",
@@ -4819,7 +4827,8 @@
         "verification": "unverified",
         "confidence": 0.76
       },
-      "category": "pharmacy"
+      "category": "pharmacy",
+      "website": "https://www.boots.com/stores/1126-london-kings-cross-streetation-n1c-4ap"
     },
     {
       "id": "postmark",
@@ -5282,11 +5291,11 @@
       {
         "floor": "g",
         "from": [
-          67.05882352941177,
+          67.875,
           -53.16176470588235
         ],
         "to": [
-          67.05882352941177,
+          67.875,
           66.1764705882353
         ],
         "source": {
@@ -5294,16 +5303,17 @@
           "verification": "unverified",
           "confidence": 0.76
         },
-        "platform": "8"
+        "platform": "8",
+        "oppositePlatform": "7"
       },
       {
         "floor": "g",
         "from": [
-          69.9264705882353,
+          78.625,
           -53.16176470588235
         ],
         "to": [
-          69.9264705882353,
+          78.625,
           66.1764705882353
         ],
         "source": {
@@ -5311,50 +5321,17 @@
           "verification": "unverified",
           "confidence": 0.76
         },
-        "platform": "7"
+        "platform": "6",
+        "oppositePlatform": "5"
       },
       {
         "floor": "g",
         "from": [
-          77.64705882352942,
+          89.625,
           -53.16176470588235
         ],
         "to": [
-          77.64705882352942,
-          66.1764705882353
-        ],
-        "source": {
-          "source": "May 2025 Network Rail PDF ? graphical trace for review",
-          "verification": "unverified",
-          "confidence": 0.76
-        },
-        "platform": "6"
-      },
-      {
-        "floor": "g",
-        "from": [
-          80.29411764705881,
-          -53.16176470588235
-        ],
-        "to": [
-          80.29411764705881,
-          66.1764705882353
-        ],
-        "source": {
-          "source": "May 2025 Network Rail PDF ? graphical trace for review",
-          "verification": "unverified",
-          "confidence": 0.76
-        },
-        "platform": "5"
-      },
-      {
-        "floor": "g",
-        "from": [
-          88.6764705882353,
-          -53.16176470588235
-        ],
-        "to": [
-          88.6764705882353,
+          89.625,
           76.54411764705881
         ],
         "source": {
@@ -5362,16 +5339,17 @@
           "verification": "unverified",
           "confidence": 0.76
         },
-        "platform": "4"
+        "platform": "4",
+        "oppositePlatform": "3"
       },
       {
         "floor": "g",
         "from": [
-          91.76470588235293,
+          100.375,
           -53.16176470588235
         ],
         "to": [
-          91.76470588235293,
+          100.375,
           76.54411764705881
         ],
         "source": {
@@ -5379,50 +5357,17 @@
           "verification": "unverified",
           "confidence": 0.76
         },
-        "platform": "3"
+        "platform": "2",
+        "oppositePlatform": "1"
       },
       {
         "floor": "g",
         "from": [
-          99.26470588235293,
+          108.5,
           -53.16176470588235
         ],
         "to": [
-          99.26470588235293,
-          76.54411764705881
-        ],
-        "source": {
-          "source": "May 2025 Network Rail PDF ? graphical trace for review",
-          "verification": "unverified",
-          "confidence": 0.76
-        },
-        "platform": "2"
-      },
-      {
-        "floor": "g",
-        "from": [
-          102.5735294117647,
-          -53.16176470588235
-        ],
-        "to": [
-          102.5735294117647,
-          76.54411764705881
-        ],
-        "source": {
-          "source": "May 2025 Network Rail PDF ? graphical trace for review",
-          "verification": "unverified",
-          "confidence": 0.76
-        },
-        "platform": "1"
-      },
-      {
-        "floor": "g",
-        "from": [
-          114.70588235294119,
-          -53.16176470588235
-        ],
-        "to": [
-          114.70588235294119,
+          108.5,
           66.1764705882353
         ],
         "source": {
@@ -5435,36 +5380,20 @@
       {
         "floor": "g",
         "from": [
-          35.294117647058826,
-          -53.382352941176464
+          39.65,
+          -48.5
         ],
         "to": [
-          26.029411764705884,
-          -12.573529411764707
+          32.4,
+          -16.7
         ],
         "source": {
           "source": "May 2025 Network Rail PDF ? graphical trace for review",
           "verification": "unverified",
           "confidence": 0.76
         },
-        "platform": "10"
-      },
-      {
-        "floor": "g",
-        "from": [
-          46.544117647058826,
-          -53.382352941176464
-        ],
-        "to": [
-          37.05882352941177,
-          -9.926470588235293
-        ],
-        "source": {
-          "source": "May 2025 Network Rail PDF ? graphical trace for review",
-          "verification": "unverified",
-          "confidence": 0.76
-        },
-        "platform": "9"
+        "platform": "10",
+        "oppositePlatform": "9"
       }
     ],
     "platformEdges": [

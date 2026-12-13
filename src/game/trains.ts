@@ -24,7 +24,7 @@ export function buildPreviewTrains(parent:T.Group,station:Station,random=Math.ra
     const coaches=short?2:random()<.45?3:4;
     const length=short?13.6:17.3;
     const group=new T.Group();
-    group.name='Simulated train · Platform '+track.platform;
+    group.name='Simulated train · Platform '+track.platform+(track.oppositePlatform?' / '+track.oppositePlatform:'');
     group.position.copy(end).addScaledVector(run,-(short?3.8:6.8+random()*7)/distance);
     group.rotation.y=Math.atan2(run.x,run.z);
     parent.add(group);

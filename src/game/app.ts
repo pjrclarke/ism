@@ -8,6 +8,7 @@ import { connectionRestriction, createGame, type Game } from './engine';
 import type { Entity } from './level';
 import { bindings, type Action } from './input';
 import { loadSettings, saveSettings } from './settings';
+import { kingsCrossAccess } from '../kings-cross-access';
 
 const known=[{id:kingsCross.id,name:kingsCross.name},{id:riverside.id,name:riverside.name}];
 export async function loadGameStation(requested:string|null){
@@ -84,7 +85,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
           ${checkbox(id('motion'),'Reduce camera motion',settings.motion)} ${checkbox(id('contrast'),'High contrast',settings.contrast)} ${checkbox(id('large'),'Larger text',settings.large)} ${checkbox(id('shopPreviews'),'Show nearby shop previews',settings.shopPreviews)}
           <label for="${id('speed')}">Movement speed</label><input id="${id('speed')}" type="range" min=".4" max="1.6" step=".1" value="${settings.speed}">
           <label for="${id('sensitivity')}">Camera sensitivity</label><input id="${id('sensitivity')}" type="range" min=".4" max="1.6" step=".1" value="${settings.sensitivity}">
-          <label for="${id('quality')}">Graphics</label><select id="${id('quality')}"><option value="high">High · Contact shadows</option><option value="low">Low · Reduced resolution</option></select>
+          <label for="${id('quality')}">Graphics</label><select id="${id('quality')}"><option value="auto">Automatic · Balanced</option><option value="low">Low · Battery saving</option><option value="high">High · Detailed shadows</option></select>
         </div></details>
         <details><summary>Audio</summary><div class="game-options">${checkbox(id('speech'),'Spoken interaction prompts',settings.speech)}${checkbox(id('spatial'),'Directional sound near landmarks',settings.spatial)}</div></details>
         <details><summary>Controls</summary><p>Arrow keys also move the marble. Drag to look, or turn and zoom with the buttons. On a gamepad use the sticks, A to interact and Start to pause.</p>
@@ -95,6 +96,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
           <label for="${id('target')}">Destination</label><select id="${id('target')}"><option value="">Choose a destination</option>${station.places.map(place=>'<option value="'+escape(place.id)+'">'+escape(place.name)+'</option>').join('')}</select>
           <div class="game-menu-actions"><button data-game="guide">Show in-world directions</button><button data-game="assist">Assist movement</button><button data-game="clear-guide">Clear directions</button></div>
         </div></details>
+        ${station.id===kingsCross.id?'<details><summary>Station access and Passenger Assist</summary>'+kingsCrossAccess+'</details>':''}
         <details><summary>Change station</summary><div class="game-options"><label for="${id('station-select')}">Playable station</label><select id="${id('station-select')}">${known.map(item=>'<option value="'+item.id+'">'+escape(item.name)+'</option>').join('')}</select><button data-game="change">Load station</button>
           ${(station.game?.spawns?.length??0)>1?'<label for="'+id('spawn')+'">Start from a mapped location</label><select id="'+id('spawn')+'">'+station.game!.spawns!.map(node=>'<option value="'+escape(node)+'">'+escape(nodeMap.get(node)?.label)+'</option>').join('')+'</select><button data-game="spawn">Start at this location</button>':''}
         </div></details>
@@ -196,7 +198,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
       if(place.kind==='platform'){
         const services=current(feed).departures.filter(service=>place.platform&&place.platform===service.platform);
         content+='<p>'+escape(current(feed).message)+'</p>';
-        if(services.length)content+='<ul>'+services.map(service=>'<li><strong>'+escape(service.destination)+'</strong><br>'+escape(clock.format(Date.parse(service.scheduled)))+' scheduled · '+escape(service.cancelled?'Cancelled':service.expected?clock.format(Date.parse(service.expected))+' expected':'Expected time unavailable')+(!service.cancelled?'<br><button type="button" data-train="'+escape(service.id)+'">Guide to this train</button>':'')+'</li>').join('')+'</ul>';
+        if(services.length)content+='<ul>'+services.map(service=>'<li><strong>'+escape(service.destination)+'</strong><br>'+escape(clock.format(Date.parse(service.scheduled)))+' scheduled · '+escape(service.cancelled?'Cancelled':service.expected?clock.format(Date.parse(service.expected))+' expected':'Expected time unavailable')+(station.status==='published'&&!service.cancelled?'<br><button type="button" data-train="'+escape(service.id)+'">Guide to this train</button>':'')+'</li>').join('')+'</ul>';
         else content+='<p>Departures unavailable.</p>';
         content+='<p>Step-free boarding: '+escape(place.boarding??'Unconfirmed')+'</p>';
       }
@@ -359,7 +361,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
       if(field==='spatial'&&input.checked&&window.AudioContext){audio??=new AudioContext();void audio.resume().catch(()=>{});}
     }
     else if(field==='speed'||field==='sensitivity')settings[field]=input.valueAsNumber;
-    else if(field==='quality')settings.quality=input.value==='low'?'low':'high';
+    else if(field==='quality')settings.quality=input.value==='low'||input.value==='high'?input.value:'auto';
     else return;
     configure();
   },listen);
@@ -408,21 +410,27 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
       status.textContent=error instanceof Error&&error.message.includes('spawn')?'The PDF draft needs a walkable area and a spawn point before play.':'3D gameplay is unavailable on this device.';
     }
   })();
-  if(!embedded&&!station.demonstration&&station.status==='published'){
+  if(!embedded&&!station.demonstration&&(station.status==='published'||station.id===kingsCross.id)){
+    let pending=false;
     const poll=async()=>{
+      if(document.hidden||disposed||pending)return;
+      pending=true;
+      const wasUnavailable=feed.mode==='unavailable';
       try{
-        const response=await fetch('/api/stations/'+encodeURIComponent(station.id)+'/live',{signal:AbortSignal.timeout(5000)});
+        const response=await fetch('/api/stations/'+encodeURIComponent(station.id)+'/live',{signal:AbortSignal.any([life.signal,AbortSignal.timeout(5000)])});
         feed=liveSchema.parse(await response.json());
-      }catch{feed=unavailable();}
-      if(!disposed){
+      }catch{feed=unavailable();}finally{pending=false;}
+      if(!disposed&&(!wasUnavailable||feed.mode!=='unavailable')){
         game?.refresh();
         if(followedService)trackService(followedService);
         if(selected&&!info.contains(document.activeElement))showInfo(selected);
       }
     };
+    document.addEventListener('visibilitychange',poll,listen);
     void poll();liveTimer=window.setInterval(poll,30_000);
   }else if(station.demonstration){
     liveTimer=window.setInterval(()=>{
+      if(document.hidden)return;
       const stamp=new Date().toISOString();
       feed={...feed,updatedAt:stamp,expiresAt:new Date(Date.now()+120_000).toISOString(),assets:feed.assets.map(asset=>({...asset,observedAt:stamp}))};
       game?.refresh();

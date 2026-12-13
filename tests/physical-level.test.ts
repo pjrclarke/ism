@@ -5,6 +5,23 @@ import { buildLevel,radius } from '../src/game/level';
 import { stationSchema } from '../src/model';
 import { validatePhysicalLevel } from '../src/game/validation';
 import fixture from '../data/kings-cross-preview.json';
+import { canTraverse } from '../src/geometry';
+
+it('keeps station track lanes off the platform surfaces',()=>{
+  const station=stationSchema.parse(fixture);
+  const tracks=station.game!.tracks!;
+  expect(tracks.flatMap(track=>[track.platform,track.oppositePlatform].filter(Boolean)).map(Number).sort((a,b)=>a-b)).toEqual([0,1,2,3,4,5,6,7,8,9,10]);
+  for(const track of tracks){
+    const floor=station.floors.find(floor=>floor.id===track.floor)!;
+    const run=new T.Vector2(...track.to).sub(new T.Vector2(...track.from));
+    const side=new T.Vector2(run.y,-run.x).normalize();
+    // Check the occupied length including the width of the carriage.
+    for(let distance=1;distance<run.length()-3.7;distance+=.5)for(const offset of [-1.18,0,1.18]){
+      const point=new T.Vector2(...track.from).addScaledVector(run,distance/run.length()).addScaledVector(side,offset).toArray();
+      expect(canTraverse(point,point,floor.walkable,floor.restricted),String(track.platform)+' at '+point.join(',')).toBe(false);
+    }
+  }
+});
 
 it('grounds the outside approaches and directs the marble through each entrance opening',async()=>{
   await R.init();
@@ -113,6 +130,16 @@ it('places preview stairs, escalators and a lift between supported King’s Cros
       }
       else{
         expect(link.steps).toBeDefined();
+        const across=link.points[1].clone().sub(link.points[0]).setY(0).normalize();
+        const normal=new T.Vector3(across.z,0,-across.x);
+        for(let i=0;i<=48;i++)for(const offset of [-.94,0,.94]){
+          const point=link.points[0].clone().lerp(link.points[1],i/48).addScaledVector(normal,offset);
+          for(const shop of station.architecture!.retail){
+            const y=station.floors.find(floor=>floor.id===station.architecture!.zones.find(zone=>zone.id===shop.zone)!.floor)!.elevation;
+            if(point.y>y+2.86||point.y+.8<y)continue;
+            expect(canTraverse([point.x,point.z],[point.x,point.z],[shop.footprint],[]),link.edge.id+' crosses '+shop.place).toBe(false);
+          }
+        }
         for(const point of link.points){
           world.step();
           const surface=world.castRay(new R.Ray(point.clone().add(new T.Vector3(0,.4,0)),{x:0,y:-1,z:0}),.5,true,R.QueryFilterFlags.EXCLUDE_SENSORS);

@@ -28,7 +28,7 @@ export const modelSchema = z.strictObject({
   }).optional(),
   game:z.strictObject({
     spawns:z.array(id).optional(),
-    tracks:z.array(z.strictObject({floor:id,from:point,to:point,platform:id.optional(),source:provenance})).optional(),
+    tracks:z.array(z.strictObject({floor:id,from:point,to:point,platform:id.optional(),oppositePlatform:id.optional(),source:provenance})).optional(),
     frontages:z.array(z.strictObject({place:id,center:point,width:z.number().positive(),depth:z.number().positive(),bearing:z.number(),style:z.enum(['coffee','restaurant','grocery','news','fashion','pharmacy','general']),accent:z.string().regex(/^#[\da-f]{6}$/i).optional()})).optional(),
     signage:z.array(z.strictObject({place:id,bearing:z.number()})).optional(),
     platformEdges:z.array(z.strictObject({floor:id,from:point,to:point})).optional(),

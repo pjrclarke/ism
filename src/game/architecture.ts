@@ -23,24 +23,32 @@ function shapeOf(outline:Ring,holes:Ring[]=[]){
 function frontage(outline:Ring,access:T.Vector3,walkwayScore:(edge:T.Vector2,outward:T.Vector2,access:T.Vector2)=>number){
   const point=new T.Vector2(access.x,access.z);
   const direction=T.ShapeUtils.area(outline.map(([x,z])=>new T.Vector2(x,z)))>0?1:-1;
-  let best:{a:T.Vector2,b:T.Vector2,center:T.Vector2,normal:T.Vector2,len:number,score:number}|undefined;
-  for(const [i,start] of outline.entries()){
+  const edges=outline.map((start,i)=>{
     const [x,z]=outline[(i+1)%outline.length];
     const a=new T.Vector2(...start),b=new T.Vector2(x,z);
     const axis=b.clone().sub(a),len=axis.length();
-    if(len<.30)continue;
-    axis.divideScalar(len);
+    axis.normalize();
     const normal=new T.Vector2(axis.y,-axis.x).multiplyScalar(direction);
     const center=a.clone().lerp(b,.5);
     const visible=normal.dot(point.clone().sub(center));
     const separation=point.distanceTo(a.clone().addScaledVector(axis,T.MathUtils.clamp(point.clone().sub(a).dot(axis),0,len)));
-    if(visible<=0)continue;
-    const walkway=walkwayScore(center,normal,point);
-    if(!Number.isFinite(walkway))continue;
-    const score=separation+2.2/len+walkway;
-    if(!best||score<best.score)best={a,b,center,normal,len,score};
+    const score=visible>0&&len>=.30?separation+2.2/len+walkwayScore(center,normal,point):Infinity;
+    return {index:i,center,normal,len,score};
+  });
+  const ranked=edges.filter(edge=>Number.isFinite(edge.score)).sort((a,b)=>a.score-b.score);
+  const best=ranked[0];
+  if(!best)return [];
+  const front=[best];
+  for(const step of [-1,1]){
+    for(let offset=1;offset<edges.length;offset++){
+      const edge=edges[(best.index+step*offset+edges.length)%edges.length];
+      if(front.includes(edge))break;
+      if(edge.len<.0001)continue;
+      if(edge.normal.dot(best.normal)<.35)break;
+      front.push(edge);
+    }
   }
-  return best;
+  return front;
 }
 
 export function createArchitecture(parent:T.Group,world:R.World,station:Station,signs:Pick<ReturnType<typeof createAssetFactory>,'sign'>){
@@ -50,6 +58,7 @@ export function createArchitecture(parent:T.Group,world:R.World,station:Station,
   const zones=new Map(station.architecture?.zones.map(zone=>[zone.id,zone]));
   const units=new Map(station.architecture?.retail.map(unit=>[unit.place,unit]));
   const sharedBox=new T.BoxGeometry(1,1,1);
+  const opaqueBoxes:T.Mesh[]=[];
   const material=(color:number,roughness:number,metalness=0)=>{
     const value=new T.MeshStandardMaterial({color,roughness,metalness});
     materials.add(value);return value;
@@ -88,7 +97,10 @@ export function createArchitecture(parent:T.Group,world:R.World,station:Station,
     parent.add(object);return object;
   }
   function box(material:T.Material,center:T.Vector3,scale:T.Vector3,rotation?:T.Quaternion){
-    const part=mesh(sharedBox,material,center,rotation);part.scale.copy(scale);return part;
+    const part=mesh(sharedBox,material,center,rotation);
+    part.scale.copy(scale);
+    if(!material.transparent)opaqueBoxes.push(part);
+    return part;
   }
   function solidBox(material:T.Material,center:T.Vector3,scale:T.Vector3,rotation=new T.Quaternion()){
     world.createCollider(R.ColliderDesc.cuboid(scale.x/2,scale.y/2,scale.z/2).setTranslation(center.x,center.y,center.z).setRotation(rotation));
@@ -276,54 +288,76 @@ export function createArchitecture(parent:T.Group,world:R.World,station:Station,
     const outline=unit.footprint,zone=zones.get(unit.zone)!;
     const height=station.architecture?.concourseCanopy?(zone.kind==='exterior'?2.40:2.86):(zone.kind==='exterior'?1.44:1.72);
     collider(outline,access.y,height);
-    const shell=prism(outline,[],access.y-.035,height-.03,zone.kind==='exterior'?interior:brick,.008);
+    const shell=prism(outline,[],access.y-.025,.055,interior,0);
     prism(outline,[],access.y+height-.105,.115,limestone,.006);
     const floor=floorMap.get(zone.floor)!;
     const neighbours=[...units.values()].filter(other=>other!==unit&&zones.get(other.zone)?.floor===zone.floor).map(other=>other.footprint);
     const excluded=[...floor.restricted,...neighbours,outline];
     const onApron=(p:T.Vector3)=>canTraverse([p.x,p.z],[p.x,p.z],floor.walkable,excluded);
-    const face=frontage(outline,access,(edge,normal,end)=>{
+    const scoreFront=(edge:T.Vector2,normal:T.Vector2,end:T.Vector2)=>{
       const point=(distance:number):[number,number]=>[edge.x+normal.x*distance,edge.y+normal.y*distance];
       const apron=point(.68);
       if(!canTraverse(point(.025),apron,[zone.extent??zone.outline],excluded))return Infinity;
       if(!canTraverse(apron,apron,floor.walkable,excluded))return Infinity;
       return canTraverse(apron,[end.x,end.y],floor.walkable,excluded)?0:1.1;
-    });
-    if(!face)return {shell};
-    const bearing=Math.atan2(face.normal.x,face.normal.y);
-    const rotation=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),bearing);
-    const center=new T.Vector3(face.center.x,access.y,face.center.y);
-    const at=(x:number,y:number,z:number)=>new T.Vector3(x,y,z).applyQuaternion(rotation).add(center);
-    const facadeWidth=Math.max(.28,face.len-.035);
-    const part=(mat:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>box(mat,at(x,y,z),new T.Vector3(w,h,d),rotation);
-    const fascia=accent??'#343f40';
-    const glazingHeight=height-.52;
-    const panels=Math.max(1,Math.ceil(facadeWidth/1.13));
-    part(metal,0,glazingHeight*.5,.025,facadeWidth,glazingHeight,.042);
-    part(metal,0,.055,.075,facadeWidth,.10,.06);
-    for(let i=0;i<panels;i++){
-      const width=facadeWidth/panels;
-      const x=(i+.5-panels/2)*width;
-      part(display,x,glazingHeight*.5+.08,.052,width-.04,glazingHeight-.22,.016);
-      part(glass,x,glazingHeight*.5+.08,.064,width-.04,glazingHeight-.22,.01);
-      if(panels<11&&width>.44)part(bronze,x+width*.28,.93,.105,.028,.19,.04);
+    };
+    const supported=frontage(outline,access,scoreFront);
+    const faces=supported.length?supported:frontage(outline,access,()=>0);
+    const glazed=new Set(faces.map(face=>face.index));
+    const vertices:number[]=[];
+    for(const [i,[x,z]] of outline.entries()){
+      if(glazed.has(i))continue;
+      const [nextX,nextZ]=outline[(i+1)%outline.length];
+      const a=[x,0,z],b=[nextX,0,nextZ],c=[nextX,height,nextZ],d=[x,height,z];
+      for(const point of [a,b,c,a,c,d,c,b,a,d,c,a])vertices.push(...point);
     }
-    for(const y of [.066,glazingHeight-.018,height-.1])part(metal,0,y,.07,facadeWidth,.047,.06);
-    for(let i=0;i<=panels;i++){
-      const x=(i/panels-.5)*facadeWidth;
-      part(metal,x,glazingHeight*.5,.074,.035,glazingHeight,.055);
+    const walls=new T.BufferGeometry();
+    walls.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    walls.computeVertexNormals();
+    mesh(walls,brick,new T.Vector3(0,access.y,0));
+    const positions:T.Vector3[]=[];
+    let primary:T.Vector3|undefined;
+    for(const [index,face] of faces.entries()){
+      const bearing=Math.atan2(face.normal.x,face.normal.y);
+      const rotation=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),bearing);
+      const center=new T.Vector3(face.center.x,access.y,face.center.y);
+      const at=(x:number,y:number,z:number)=>new T.Vector3(x,y,z).applyQuaternion(rotation).add(center);
+      const facadeWidth=face.len;
+      const part=(mat:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>box(mat,at(x,y,z),new T.Vector3(w,h,d),rotation);
+      const fascia=accent??'#343f40';
+      const glazingHeight=height-.52;
+      const panels=Math.max(1,Math.ceil(facadeWidth/1.13));
+      part(metal,0,.055,.075,facadeWidth,.10,.06);
+      part(glass,0,glazingHeight*.5+.065,0,facadeWidth,glazingHeight-.09,.018);
+      for(let i=0;i<panels;i++){
+        const width=facadeWidth/panels;
+        const x=(i+.5-panels/2)*width;
+        const shelf=at(x,.46,-.74);
+        const interiorPoint:[number,number]=[shelf.x,shelf.z];
+        if(width>.35&&canTraverse(interiorPoint,interiorPoint,[outline],[]))box(display,shelf,new T.Vector3(width*.73,.89,.35),rotation);
+        if(panels<11&&width>.44)part(bronze,x+width*.28,.93,.105,.028,.19,.04);
+      }
+      for(const y of [.066,glazingHeight-.018,height-.1])part(metal,0,y,.07,facadeWidth,.047,.06);
+      for(let i=0;facadeWidth>=.30&&i<=panels;i++){
+        const x=(i/panels-.5)*facadeWidth;
+        part(metal,x,glazingHeight*.5,.074,.035,glazingHeight,.055);
+      }
+      part(handrail,0,.025,.10,facadeWidth,.018,.18);
+      const mark=place.name.split(' · ')[0];
+      part(transom,0,height-.25,.092,facadeWidth,.44,.065);
+      if(index===0){
+        const signWidth=Math.min(facadeWidth*.96,Math.max(.95,mark.length*.23));
+        const signHeight=Math.min(.38,signWidth*.48);
+        signs.sign(at(0,height-.25,.129),signWidth,signHeight,rotation,'unit-'+unit.unit,mark,fascia,'#f5eee0');
+      }
+      const samples=Math.max(1,Math.ceil(facadeWidth/1.25));
+      const apron=Array.from({length:samples},(_,i)=>at(((i+.5)/samples-.5)*facadeWidth,0,.78)).filter(onApron);
+      if(index===0)primary=apron[Math.floor(apron.length/2)];
+      positions.push(...apron);
     }
-    part(handrail,0,.025,.10,facadeWidth,.018,.18);
-    const mark=place.name.split(' · ')[0];
-    part(transom,0,height-.25,.092,facadeWidth,.44,.065);
-    const signWidth=Math.min(facadeWidth*.96,Math.max(.95,mark.length*.23));
-    const signHeight=Math.min(.38,signWidth*.48);
-    signs.sign(at(0,height-.25,.129),signWidth,signHeight,rotation,'unit-'+unit.unit,mark,fascia,'#f5eee0');
-    const samples=Math.max(1,Math.ceil(facadeWidth/1.25));
-    const positions=Array.from({length:samples},(_,i)=>at(((i+.5)/samples-.5)*facadeWidth,0,.78)).filter(onApron);
     // Keep the mapped approach as a fallback where the simplified polygon has a narrow apron.
     if(!positions.length&&onApron(access))positions.push(access);
-    return {shell,interaction:positions.length?{point:positions[Math.floor(positions.length/2)],positions}:undefined};
+    return {shell,interaction:positions.length?{point:primary??positions[0],positions}:undefined};
   }
   function ticketOffice(access:T.Vector3){
     const room=station.architecture!.ticketOffice!;
@@ -458,5 +492,25 @@ export function createArchitecture(parent:T.Group,world:R.World,station:Station,
     }
     return pier;
   }
-  return {retail,ticketOffice,balustrade,gateway,canopy,dispose(){sharedBox.dispose();textures.forEach(texture=>texture.dispose());materials.forEach(material=>material.dispose());}};
+  function batchStatic(interactive:Set<T.Mesh>){
+    const cells=new Map<string,T.Mesh[]>();
+    for(const part of opaqueBoxes){
+      if(interactive.has(part))continue;
+      const {x,y,z}=part.position;
+      const material=part.material as T.Material;
+      const key=[material.uuid,Math.floor(x/24),Math.floor(y/8),Math.floor(z/24)].join(':');
+      if(!cells.has(key))cells.set(key,[]);
+      cells.get(key)!.push(part);
+    }
+    for(const batch of cells.values()){
+      if(batch.length<3)continue;
+      const instances=new T.InstancedMesh(sharedBox,batch[0].material,batch.length);
+      instances.castShadow=true;instances.receiveShadow=true;
+      batch.forEach((part,i)=>{part.updateMatrix();instances.setMatrixAt(i,part.matrix);parent.remove(part);});
+      instances.computeBoundingSphere();
+      parent.add(instances);
+    }
+    opaqueBoxes.length=0;
+  }
+  return {retail,ticketOffice,balustrade,gateway,canopy,batchStatic,dispose(){sharedBox.dispose();textures.forEach(texture=>texture.dispose());materials.forEach(material=>material.dispose());}};
 }

@@ -350,6 +350,7 @@ export function buildLevel(station:Station,world:R.World,scene:T.Scene) {
   spawn.y+=radius+.11;
   const animated=new Set(links.flatMap(link=>link.doors?.flat()??[]));
   const interactive=new Set(entities.flatMap(entity=>entity.mesh?[entity.mesh]:[]));
+  architecture.batchStatic(interactive);
   const staticBatches=new Map<T.Material,T.Mesh[]>();
   for(const part of decorations){
     if(animated.has(part)||interactive.has(part)||!(part.material instanceof T.Material))continue;

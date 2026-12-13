@@ -1,10 +1,13 @@
 import { current, liveSchema, unavailable } from '../src/live.ts';
+import { readDarwin } from './darwin.mjs';
 
 export function createProvider(env=process.env) {
   const cache=new Map();
   const inFlight=new Map();
   async function retrieve(station){
-    if(!env.RAIL_ADAPTER_URL||!env.RAIL_ADAPTER_TOKEN)return unavailable();
+    if(station.status==='draft'||!env.RAIL_ADAPTER_URL||!env.RAIL_ADAPTER_TOKEN){
+      try{return await readDarwin(station.crs,env)??unavailable();}catch{return unavailable();}
+    }
     const url=new URL(env.RAIL_ADAPTER_URL);
     if(url.protocol!=='https:')return unavailable();
     url.searchParams.set('station',station.crs??station.id);
