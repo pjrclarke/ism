@@ -7,6 +7,7 @@ import { buildLevel, radius, type Entity, type Link } from './level';
 import { advanceLift, requestLift } from './lifts';
 import { createInput, type Action } from './input';
 import type { Settings } from './settings';
+import { findInGamePath, type Crossing } from './navigation';
 
 export function connectionRestriction(link:Pick<Link,'edge'>,station:Station,settings:Settings,feed:Live){
   const edge=link.edge,prefs=settings.requirements;
@@ -26,7 +27,7 @@ const DT=1/60;
 export async function createGame(options:{
   station:Station,canvas:HTMLElement,stick:HTMLElement,settings:Settings,
   live:()=>Live,paused:()=>boolean,onAction:(action:Action)=>void,onDistance?:(metres:number)=>void,
-  onNear:(entity?:Entity)=>void,onFloor:(name:string)=>void,onMessage:(text:string)=>void
+  onNear:(entity?:Entity)=>void,onFloor:(name:string)=>void,onMessage:(text:string)=>void,onNavigation?:(text:string)=>void
 }){
   const {station,settings}=options;
   await R.init();
@@ -78,7 +79,10 @@ export async function createGame(options:{
   const halo=new T.Mesh(new T.RingGeometry(.72,.82,32),new T.MeshBasicMaterial({color:0xffdc83,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));
   halo.rotation.x=-Math.PI/2;halo.visible=false;scene.add(halo);
   const guide=new T.Group();scene.add(guide);
-  const guideMaterial=new T.MeshBasicMaterial({color:0xffdb73});
+  const guideMaterial=new T.MeshBasicMaterial({color:0x00bcff,toneMapped:false});
+  const guideBorder=new T.MeshBasicMaterial({color:0x052f6b,toneMapped:false});
+  const guideGlow=new T.MeshBasicMaterial({color:0x007dff,opacity:.30,transparent:true,depthWrite:false,toneMapped:false});
+  const deepBlue=new T.Color(0x00a4ff),brightBlue=new T.Color(0x67edff);
   const previous=new T.Vector3().copy(spawn),present=new T.Vector3().copy(spawn),shown=new T.Vector3();
   const previousRotation=new T.Quaternion(),rotation=new T.Quaternion();
   const focus=new T.Vector3().copy(spawn),safe=new T.Vector3().copy(spawn);
@@ -95,7 +99,9 @@ export async function createGame(options:{
   let distanceRolled=0;
   let cabinEntity:string|undefined;
   let highlight:{mesh:T.Mesh,original:T.Material,material:T.MeshStandardMaterial}|undefined;
-  let guidance:{start:string,end:string,assisted:boolean}|undefined;
+  let guidance:{start?:string,ends:string[],assisted:boolean}|undefined;
+  let reroute=false;
+  let previewTrace:{points:T.Vector3[],destination:string,crossing?:string}|undefined;
   let assistedLegs:Leg[]=[];
   const floors=new Map(station.floors.map(floor=>[floor.id,floor]));
   const nodes=new Map(station.nodes.map(node=>[node.id,node]));
@@ -160,7 +166,7 @@ export async function createGame(options:{
     const elevation=grounded?groundY:present.y-radius;
     const floor=findFloor(elevation);
     const atFloor=Math.abs(floor.elevation-elevation)<.16;
-    if(atFloor)floorId=floor.id;
+    if(atFloor&&floor.id!==floorId){floorId=floor.id;reroute=Boolean(guidance);}
     const label=atFloor?floor.name:'Between levels';
     if(label!==floorLabel){floorLabel=label;options.onFloor(label);}
   }
@@ -188,6 +194,7 @@ export async function createGame(options:{
     previous.copy(point);present.copy(point);focus.copy(point);
     if(toStart||node){distanceRolled=0;options.onDistance?.(0);}
     safe.copy(point);assistedLegs=[];
+    reroute=Boolean(guidance);
     if(guidance)guidance.assisted=false;
     input.clear();options.onMessage(node?'Started at '+(nodes.get(node)?.label??'the selected location')+'.':toStart?'Returned to the starting point.':'Returned to the last safe position.');
   }
@@ -235,7 +242,10 @@ export async function createGame(options:{
         body.setNextKinematicTranslation(position);
         deck.parent!.position.copy(position);
         if(signal==='opened'){
-          if(riding===link){riding=undefined;lift.carrying=false;safe.copy(link.points[lift.dock]).add(new T.Vector3(0,radius+.12,0));}
+          if(riding===link){
+            riding=undefined;lift.carrying=false;safe.copy(link.points[lift.dock]).add(new T.Vector3(0,radius+.12,0));
+            reroute=Boolean(guidance);
+          }
           options.onMessage('Lift arrived at '+floors.get(link.floors[lift.dock])!.name+'.');
         }else if(link.disabled&&!moving&&riding===link){
           riding=undefined;
@@ -371,10 +381,23 @@ export async function createGame(options:{
         }else direction.copy(target.normalize().multiplyScalar(.62));
       }
       while(accumulator>=DT){step(direction,movement.precision,movement.brake);accumulator-=DT;}
+      if(previewTrace&&grounded&&checkpoint%20===0&&Math.abs(groundY-floors.get(floorId)!.elevation)<.16){
+        const {points,crossing,destination}=previewTrace;
+        const here=new T.Vector3(present.x,groundY,present.z);
+        const distance=points.at(-1)?.distanceTo(here)??Infinity;
+        if(!crossing&&distance<.9){
+          guidance=undefined;clearGuide();options.onNavigation?.('Arrived at '+destination+'.');
+        }else if(points.length>1&&points.every((point,i)=>i===0||
+          new T.Line3(points[i-1],point).closestPointToPoint(here,true,new T.Vector3()).distanceTo(here)>2.6)){
+          reroute=true;
+        }
+      }
+      if(reroute&&grounded&&!riding){reroute=false;drawGuide();}
     }else accumulator=0;
     const settling=!paused&&now<settleUntil;
-    const interval=settings.quality==='high'?1000/45:1000/30;
-    if((dirty||active||settling)&&now-lastRender>=interval-1){
+    const pulsing=!paused&&!settings.motion&&guide.children.length>0;
+    const interval=pulsing&&!active&&!settling&&!dirty?1000/12:settings.quality==='high'?1000/45:1000/30;
+    if((dirty||active||settling||pulsing)&&now-lastRender>=interval-1){
       if(settings.quality==='auto'&&active&&lastActive&&now-lastRender>48){
         if(++slowFrames>=12&&scale>.58){scale=Math.max(.58,scale*.85);resize();slowFrames=0;}
       }else slowFrames=0;
@@ -384,41 +407,113 @@ export async function createGame(options:{
         link.steps.userData.animate(link.edge.direction==='reverse'?1-phase:phase);
       }
       follow(active?accumulator/DT:1);
+      const pulse=settings.motion?.64:(1+Math.sin(now*Math.PI/1700))/2;
+      guideMaterial.color.copy(deepBlue).lerp(brightBlue,pulse*.60);
+      guideGlow.opacity=.24+pulse*.18;
       renderer.render(scene,camera);
       lastRender=now;dirty=false;
     }
     lastActive=active;
     if(active||dirty||settling)frame=requestAnimationFrame(tick);
-    else idleTimer=window.setTimeout(()=>{frame=requestAnimationFrame(tick);},paused?90:35);
+    else idleTimer=window.setTimeout(()=>{frame=requestAnimationFrame(tick);},paused?90:pulsing?60:35);
   }
   function clearGuide(){
     dirty=true;
+    previewTrace=undefined;
     for(const child of guide.children)if(child instanceof T.Mesh)child.geometry.dispose();
     guide.clear();
   }
   function drawGuide(){
+    if(riding&&guidance){reroute=true;return;}
     clearGuide();
     assistedLegs=[];
     if(!guidance)return;
+    const floor=floors.get(floorId)!;
+    const origin=new T.Vector3(present.x,floor.elevation,present.z);
+    function report(message:string){
+      options.onNavigation?.(message);options.onMessage(message);
+    }
+    function line(points:T.Vector3[]){
+      for(let i=1;i<points.length;i++){
+        const a=points[i-1],b=points[i],delta=b.clone().sub(a);
+        if(delta.lengthSq()<.0001)continue;
+        for(const [width,height,material] of [[.91,.037,guideGlow],[.51,.048,guideBorder],[.30,.065,guideMaterial]] as const){
+          const marking=new T.Mesh(new T.PlaneGeometry(width,delta.length()+width*.55),material);
+          marking.geometry.rotateX(-Math.PI/2);
+          marking.position.copy(a).lerp(b,.5).add(new T.Vector3(0,height,0));
+          marking.rotation.y=Math.atan2(delta.x,delta.z);
+          guide.add(marking);
+        }
+      }
+    }
+    const orientation=new T.Quaternion(), shape=new R.Ball(radius-.025);
+    const above=new T.Vector3(),down={x:0,y:-1,z:0};
+    const clear=(point:T.Vector3)=>{
+      above.copy(point);above.y+=radius+.065;
+      const contact=world.castRay(new R.Ray(above,down),radius+.19,true,queryFlags,undefined,marbleCollider,ball);
+      return !!contact&&Math.abs(contact.timeOfImpact-radius-.065)<.09&&
+        !world.intersectionWithShape(above,orientation,shape,queryFlags,undefined,marbleCollider,ball);
+    };
+    const cabin=level.links.find(link=>{
+      if(!link.lift||link.floors[link.lift.dock]!==floorId||link.lift.aperture<.94)return false;
+      const dock=link.points[link.lift.dock];
+      return Math.abs(present.x-dock.x)<.95&&Math.abs(present.z-dock.z)<1.15;
+    });
+    if(cabin?.lift){
+      const dock=cabin.points[cabin.lift.dock];
+      const landing=[1.60,-1.60].map(offset=>dock.clone().add(new T.Vector3(0,0,offset))).find(clear);
+      if(landing)origin.copy(landing);
+      else{reroute=true;return;}
+    }
+    if(station.status==='draft'){
+      if(Math.abs(groundY-floor.elevation)>.24){report('Finish changing floors before planning a route.');return;}
+      const crossings:Crossing[]=level.links.flatMap(link=>{
+        if(connectionRestriction(link,station,settings,options.live()))return [];
+        const [a,b]=link.points;
+        const axis=b.clone().sub(a).setY(0).normalize();
+        const first=link.lift?a.clone().add(new T.Vector3(0,0,1.60)):a.clone().addScaledVector(axis,-.85);
+        const second=link.lift?b.clone().add(new T.Vector3(0,0,1.60)):b.clone().addScaledVector(axis,.85);
+        const kind=link.edge.kind==='stair'?'stairs':link.edge.kind;
+        return [
+          ...(link.edge.direction!=='reverse'?[{from:first,to:second,label:kind}]:[]),
+          ...(link.edge.direction!=='forward'?[{from:second,to:first,label:kind}]:[])
+        ];
+      });
+      const targets=station.places.filter(place=>guidance!.ends.includes(place.node)).map(place=>({
+        id:place.id,name:place.name,point:level.entities.find(entity=>entity.place?.id===place.id)?.point??level.at(place.node)
+      }));
+      const result=findInGamePath(origin,targets,crossings,clear);
+      if(!result){report('No route found that meets your settings in this preview.');return;}
+      if(result.points.length===1&&!result.crossing){report('You are near '+result.destination.name+'.');return;}
+      line(result.points);
+      previewTrace={points:result.points,destination:result.destination.name,crossing:result.crossing};
+      report('Preview route to '+result.destination.name+(result.crossing?'. Follow the line to the '+result.crossing+'.':'. Follow the blue line.'));
+      return;
+    }
     const connectorIds=new Set(level.links.map(link=>link.edge.id));
     const graph={...station,edges:station.edges.filter(edge=>nodes.get(edge.from)!.floor===nodes.get(edge.to)!.floor||connectorIds.has(edge.id))};
-    const result=route(graph,guidance.start,guidance.end,settings.requirements,options.live());
-    if(!result){options.onMessage('No verified route meets your settings.');return;}
+    const starts=guidance.start?[guidance.start]:station.nodes.filter(node=>node.floor===floorId)
+      .sort((a,b)=>level.at(a.id).distanceToSquared(origin)-level.at(b.id).distanceToSquared(origin)).slice(0,12)
+      .filter(node=>{
+        const end=level.at(node.id),steps=Math.max(1,Math.ceil(origin.distanceTo(end)/.25));
+        return Array.from({length:steps},(_,i)=>origin.clone().lerp(end,(i+1)/steps)).every(clear);
+      }).map(node=>node.id);
+    const result=starts.flatMap(start=>guidance!.ends.map(end=>route(graph,start,end,settings.requirements,options.live())))
+      .filter(result=>result!==null).sort((a,b)=>{
+        const length=(result:typeof a)=>origin.distanceTo(level.at(result.nodes[0]))+
+          result.legs.reduce((sum,leg)=>sum+level.at(leg.from).distanceTo(level.at(leg.to)),0);
+        return length(a)-length(b);
+      })[0];
+    if(!result){report('No verified route meets your settings.');return;}
     if(guidance.assisted)assistedLegs=[...result.legs];
+    line([origin,level.at(result.nodes[0])]);
     for(const leg of result.legs){
       const a=level.at(leg.from),b=level.at(leg.to);
       if(a.y!==b.y)continue;
-      const delta=b.clone().sub(a);
-      const count=Math.floor(delta.length()/1.1);
-      for(let i=0;i<count;i++){
-        const symbol=new T.Mesh(new T.ConeGeometry(.25,.44,3),guideMaterial);
-        symbol.rotation.x=Math.PI/2;
-        symbol.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.atan2(delta.x,delta.z));
-        symbol.position.copy(a).lerp(b,(i+.55)/count);symbol.position.y+=.075;
-        guide.add(symbol);
-      }
+      if(a.y===floor.elevation)line([a,b]);
     }
-    options.onMessage(result.seconds===null?'Follow the illuminated directions.':'Follow the illuminated directions. Estimated time '+Math.ceil(result.seconds/60)+' min.');
+    const destination=station.places.find(place=>place.node===result.nodes.at(-1))?.name??'your destination';
+    report('Follow the blue line to '+destination+'.');
   }
   const startingFloor=findFloor(spawn.y-radius);
   floorId=startingFloor.id;
@@ -443,9 +538,10 @@ export async function createGame(options:{
       const feed=current(options.live());
       for(const entity of level.entities)entity.board?.(feed);
     },
-    guide(end?:string,start?:string,assisted=false){
-      const origin=start??[...nodes.values()].filter(node=>node.floor===floorId).sort((a,b)=>level.at(a.id).distanceToSquared(present)-level.at(b.id).distanceToSquared(present))[0]?.id;
-      guidance=end&&origin?{start:origin,end,assisted}:undefined;drawGuide();
+    guide(end?:string|string[],start?:string,assisted=false){
+      guidance=end?{start,ends:typeof end==='string'?[end]:end,assisted}:undefined;
+      if(!guidance)options.onNavigation?.('');
+      drawGuide();
     },
     pan(entity:Entity){return T.MathUtils.clamp(entity.point.clone().project(camera).x,-1,1);},
     lift(entity:Entity){
@@ -469,7 +565,7 @@ export async function createGame(options:{
     inLift,
     dispose(){
       disposed=true;stopLoop();document.removeEventListener('visibilitychange',visibility);observer.disconnect();input.dispose();
-      clearHighlight();clearGuide();guideMaterial.dispose();level.dispose();world.free();
+      clearHighlight();clearGuide();guideMaterial.dispose();guideBorder.dispose();guideGlow.dispose();level.dispose();world.free();
       scene.traverse(object=>{if(object instanceof T.Mesh){object.geometry.dispose();if(object.material instanceof T.Material)object.material.dispose();}});
       liftClosed.dispose();liftOpen.dispose();renderer.dispose();renderer.domElement.remove();
     }

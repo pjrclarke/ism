@@ -59,9 +59,10 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
     <div id="${id('world')}" class="game-world" tabindex="-1" aria-label="3D station"></div>
     <header class="game-hud" inert>
       <div class="game-station"><span class="game-logo" aria-hidden="true">◉</span><div><h1>${escape(station.name)}</h1><div class="game-location"><span id="${id('floor')}"></span>${station.architecture?.concourseCanopy?'<span id="'+id('floor-code')+'"></span>':''}<span>${modeLabel}</span>${station.architecture?.concourseCanopy?'<span id="'+id('distance')+'" title="Approximate distance rolled in the model">≈ 0 m rolled</span>':''}</div></div></div>
-      <div class="game-actions"><button type="button" data-game="camera" aria-label="Change camera" title="Change camera">◈</button><button type="button" data-game="pause" aria-label="Pause game"><span aria-hidden="true">Ⅱ</span> Pause</button></div>
+      <div class="game-actions"><button type="button" data-game="navigation" aria-label="Open navigation">Navigate</button><button type="button" data-game="camera" aria-label="Change camera" title="Change camera">◈</button><button type="button" data-game="pause" aria-label="Pause game"><span aria-hidden="true">Ⅱ</span> Pause</button></div>
     </header>
     <div class="game-message" id="${id('message')}" hidden></div>
+    <div class="game-route-status" id="${id('route-status')}" role="status" hidden></div>
     ${entranceStarts.length>1?'<section class="game-start-picker" id="'+id('start-picker')+'" hidden aria-label="Choose a station entrance"><h2>Choose an entrance</h2>'+entranceStarts.map(node=>'<button type="button" data-start-spawn="'+escape(node)+'">'+escape(nodeMap.get(node)?.label?.replace(/^Outside /,''))+'</button>').join('')+'</section>':''}
     <section class="game-shop-preview" id="${id('shop-preview')}" aria-label="Nearby shop" hidden><strong id="${id('shop-name')}"></strong><p id="${id('shop-status')}"></p></section>
     <div id="${id('announcement')}" class="sr" role="status" aria-atomic="true"></div>
@@ -94,10 +95,6 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
           <div class="game-key-grid" id="${id('keys')}"></div><p id="${id('key-status')}" role="status"></p>
           <div class="game-menu-actions"><button data-game="turn-left">Turn left</button><button data-game="turn-right">Turn right</button><button data-game="reset-camera">Reset camera</button><button data-game="restore-controls">Restore controls</button></div>
         </details>
-        <details><summary>Navigation assistance</summary><div class="game-options">
-          <label for="${id('target')}">Destination</label><select id="${id('target')}"><option value="">Choose a destination</option>${station.places.map(place=>'<option value="'+escape(place.id)+'">'+escape(place.name)+'</option>').join('')}</select>
-          <div class="game-menu-actions"><button data-game="guide">Show in-world directions</button><button data-game="assist">Assist movement</button><button data-game="clear-guide">Clear directions</button></div>
-        </div></details>
         ${station.id===kingsCross.id?'<details><summary>Station access and Passenger Assist</summary>'+kingsCrossAccess+'</details>':''}
         <details><summary>Change station</summary><div class="game-options"><label for="${id('station-select')}">Playable station</label><select id="${id('station-select')}">${known.map(item=>'<option value="'+item.id+'">'+escape(item.name)+'</option>').join('')}</select><button data-game="change">Load station</button>
           ${(station.game?.spawns?.length??0)>1?'<label for="'+id('spawn')+'">Start from a mapped location</label><select id="'+id('spawn')+'">'+station.game!.spawns!.map(node=>'<option value="'+escape(node)+'">'+escape(nodeMap.get(node)?.label)+'</option>').join('')+'</select><button data-game="spawn">Start at this location</button>':''}
@@ -105,6 +102,19 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
         <div class="game-menu-actions"><button data-game="nonvisual">Accessible non-visual exploration</button>${embedded?'':'<a href="'+sitePath('planner/?station='+encodeURIComponent(station.id))+'">Open route planner</a>'}</div>
         ${station.demonstration?'<button type="button" data-game="outage" id="'+id('outage')+'">Simulate west lift outage</button>':''}
         ${sourceLink?'<p>King’s Cross uses approximate dimensions from the station plans and architectural references. Floor connections are simulated. <a target="_blank" rel="noopener" href="'+escape(sourceLink)+'">Network Rail floor plan</a> · <a target="_blank" rel="noopener" href="https://studio.prod.goodmaps.io/web/UK/72eea9f0-c82b-4e03-83b3-45e2de9c2b2c?theme=light">GoodMaps floor directory</a></p>':''}
+      </div>
+      <div id="${id('nav-view')}" class="game-options" hidden>
+        ${station.status==='draft'?'<p>Routes use the game model. Check the official station map and Passenger Assist for travel.</p>':''}
+        <label for="${id('target')}">Destination</label><select id="${id('target')}">
+          <option value="">Choose a destination</option>
+          <option value="@toilets">Nearest toilets</option>
+          <option value="@accessible-toilets">Nearest accessible toilet</option>
+          ${station.places.map(place=>'<option value="'+escape(place.id)+'">'+escape(place.name)+'</option>').join('')}
+        </select>
+        <fieldset><legend>Route preferences</legend>
+          ${controls.slice(0,5).map((key,i)=>checkbox(id('nav-'+key),labels[i],settings.requirements[key])).join('')}
+        </fieldset>
+        <div class="game-menu-actions"><button class="game-primary" data-game="guide">Show route</button>${station.status==='draft'?'':'<button data-game="assist">Assist movement</button>'}<button data-game="clear-guide">Clear route</button></div>
       </div>
       <div id="${id('text-view')}" hidden><p id="${id('text-location')}" role="status"></p><div class="game-options" id="${id('text-options')}"></div><button data-game="pause-view">Back to pause menu</button></div>
     </dialog>
@@ -121,6 +131,10 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
     shell.classList.toggle('game-contrast',settings.contrast);
     shell.classList.toggle('game-large',settings.large);
     shell.classList.toggle('game-motion',settings.motion);
+    for(const key of controls.slice(0,5)){
+      $<HTMLInputElement>(key).checked=settings.requirements[key];
+      $<HTMLInputElement>('nav-'+key).checked=settings.requirements[key];
+    }
     saveSettings(settings);
     game?.refresh();
   }
@@ -270,7 +284,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
     if(!area.childElementCount)area.textContent='No connected locations were identified at this point.';
   }
   function pauseView(){
-    $('pause-view').hidden=false;$('text-view').hidden=true;$('menu-title').textContent='Exploration paused';
+    $('pause-view').hidden=false;$('text-view').hidden=true;$('nav-view').hidden=true;$('menu-title').textContent='Exploration paused';
   }
   function gameAction(action:Action){
     if(action==='pause'){if(menu.open)menu.close();else openPause();}
@@ -323,6 +337,9 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
     }
     switch(action){
       case 'pause':case 'reset':case 'camera':case 'interact':gameAction(action);break;
+      case 'navigation':
+        openPause();$('pause-view').hidden=true;$('text-view').hidden=true;$('nav-view').hidden=false;
+        $('menu-title').textContent='Navigation';$('target').focus();break;
       case 'resume':menu.close();break;
       case 'close-info':if(selected?.link?.lift)dismissedLift=selected.id;closeInfo();$('prompt').focus();break;
       case 'zoom-in':game?.zoom(-1.4);break;
@@ -337,13 +354,16 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
         void (document.fullscreenElement?document.exitFullscreen():shell.requestFullscreen?.())?.catch(()=>notify('Fullscreen unavailable.'));
         break;
       case 'restore-controls':Object.assign(settings.keys,bindings);keyLabels();configure();break;
-      case 'change':if(stationSelect.value)location.href='/?station='+encodeURIComponent(stationSelect.value);break;
+      case 'change':if(stationSelect.value)location.href=sitePath('?station='+encodeURIComponent(stationSelect.value));break;
       case 'spawn':
         nonvisual=$<HTMLSelectElement>('spawn').value;
         game?.reset(true,nonvisual);menu.close();break;
       case 'guide':case 'assist':{
-        const target=station.places.find(place=>place.id===$<HTMLSelectElement>('target').value);
-        if(target){followedService=guidedPlatform=undefined;game?.guide(target.node,undefined,action==='assist');menu.close();}
+        const target=$<HTMLSelectElement>('target').value;
+        if(!target){$('target').focus();break;}
+        const ends=station.places.filter(place=>target==='@toilets'?['toilet','accessible-toilet'].includes(place.kind):
+          target==='@accessible-toilets'?place.kind==='accessible-toilet':place.id===target).map(place=>place.node);
+        followedService=guidedPlatform=undefined;game?.guide(ends,undefined,action==='assist');menu.close();
         break;
       }
       case 'clear-guide':followedService=guidedPlatform=undefined;game?.guide();menu.close();break;
@@ -356,7 +376,7 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
   root.addEventListener('input',event=>{
     const input=event.target as HTMLInputElement;
     if(!input.id.startsWith(prefix))return;
-    const field=input.id.slice(prefix.length);
+    const field=input.id.slice(prefix.length).replace(/^nav-/,'');
     if(controls.includes(field as typeof controls[number]))settings.requirements[field as typeof controls[number]]=input.checked;
     else if(field==='motion'||field==='contrast'||field==='large'||field==='speech'||field==='spatial'||field==='shopPreviews'){
       settings[field]=input.checked;
@@ -399,7 +419,9 @@ export function mountGame(root:HTMLElement,station:Station,embedded=false){
           if(station.architecture?.concourseCanopy)$('floor-code').textContent=name==='Mezzanine'?'L1':name==='Ground level'?'L0':'';
         },
         onDistance:station.architecture?.concourseCanopy?metres=>{$('distance').textContent='≈ '+metres+' m rolled';}:undefined,
-        onMessage:notify});
+        onMessage:notify,onNavigation:text=>{
+          const notice=$('route-status');notice.textContent=text;notice.hidden=!text;
+        }});
       if(disposed){game.dispose();return;}
       status.textContent='Preparing controls and station information…';progress.value=100;
       game.refresh();loading=false;$('loading').hidden=true;
